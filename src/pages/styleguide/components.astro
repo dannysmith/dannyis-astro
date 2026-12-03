@@ -32,6 +32,8 @@ import { Content as MermaidContent } from './_snippets/mermaid.mdx'
 import { Image, Picture } from 'astro:assets'
 import { getCollection } from 'astro:content'
 import styleguideImage from '@assets/articles/styleguide-image.jpg'
+import calendarLight from '@assets/notes/2026-09-24-writing-calendar-light.png'
+import calendarDark from '@assets/notes/2026-09-24-writing-calendar-dark.png'
 
 const toc = [
   { id: 'intro-paragraph', label: 'IntroParagraph' },
@@ -1370,11 +1372,13 @@ Provide a title to skip the fetch or override it:
     <h2>BasicImage</h2>
     <p>
       The BasicImage component is used for all images in MDX content. Local images go through
-      Astro's Picture component as AVIF and WebP with a JPEG fallback. GIFs, remote URLs and files
-      in <code>public/</code> (such as <code>/uploads/…</code>) are hotlinked as a plain
-      <code>&lt;img&gt;</code>. Any prop not listed below (<code>loading</code>, <code>class</code>, <code
-        >quality</code
-      >…) is passed to the image and overrides BasicImage's defaults.
+      Astro's Picture component as AVIF and WebP with a JPEG fallback, and GIFs as animated WebP
+      with the GIF as the fallback. Remote URLs and files in <code>public/</code> (such as <code
+        >/uploads/…</code
+      >) are hotlinked as a plain <code>&lt;img&gt;</code>. Any prop not listed below (<code
+        >loading</code
+      >, <code>class</code>, <code>quality</code>…) is passed to the image and overrides
+      BasicImage's defaults.
     </p>
     <WrappedTable>
       <thead>
@@ -1396,6 +1400,15 @@ Provide a title to skip the fetch or override it:
           >
         </tr>
         <tr>
+          <td><code>darkSrc</code> / <code>lightSrc</code></td>
+          <td><code>ImageMetadata | string</code></td>
+          <td>—</td>
+          <td
+            >An image to show instead of <code>src</code> in dark or light mode. Giving both means
+            <code>src</code> is never shown, and warns at build time.</td
+          >
+        </tr>
+        <tr>
           <td><code>alt</code></td>
           <td><code>string</code></td>
           <td><em>required</em></td>
@@ -1414,7 +1427,10 @@ Provide a title to skip the fetch or override it:
           <td><code>caption</code></td>
           <td><code>string</code></td>
           <td>—</td>
-          <td>Visible caption, independent of the alt text. Put any credit or source in here.</td>
+          <td
+            >Visible caption, independent of the alt text. Put any credit or source in here.
+            Children work too, and can hold markup.</td
+          >
         </tr>
         <tr>
           <td><code>bleed</code></td>
@@ -1522,6 +1538,31 @@ Provide a title to skip the fetch or override it:
         width={300}
       />
     </ResizableContainer>
+
+    <h3 id="basic-image-variants">Light and dark variants</h3>
+    <p>
+      <code>darkSrc</code> replaces the image in dark mode, and <code>lightSrc</code> in light mode. Both
+      images are in the page and CSS hides the inactive one, which is lazy-loaded so it isn't downloaded
+      until it's shown. Print and feeds show <code>src</code>. Switch the site's theme to see this
+      one change:
+    </p>
+    <Code
+      lang="mdx"
+      code={"import calendar from '@assets/notes/2026-09-24-writing-calendar-light.png'\nimport calendarDark from '@assets/notes/2026-09-24-writing-calendar-dark.png'\n\n<BasicImage src={calendar} darkSrc={calendarDark} alt=\"…\" framed>\n  The writing calendar, in the <em>current</em> theme\n</BasicImage>"}
+    />
+    <ResizableContainer>
+      <BasicImage
+        src={calendarLight}
+        darkSrc={calendarDark}
+        alt="The writing calendar: month grids with dots on the days something was published"
+        framed
+      >
+        The writing calendar, in the <em>current</em> theme
+      </BasicImage>
+    </ResizableContainer>
+    <p>
+      Captions can be given as children like this, with markup, or as the <code>caption</code> prop.
+    </p>
 
     <h3 id="basic-image-bleed">Bleed</h3>
     <p>

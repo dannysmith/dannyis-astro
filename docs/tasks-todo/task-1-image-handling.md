@@ -40,14 +40,14 @@ Answer the open technical questions with small tests before building the bigger 
 
 `BasicImage` stays "dumb": it renders what it's given and decides only what shows in which theme.
 
-- [ ] Add `darkSrc` and `lightSrc` props. `src` is the image you wrote. `darkSrc` replaces it in dark mode, `lightSrc` in light mode. If both are given, `src` is never shown: warn at build time.
-- [ ] Render both images, and hide the inactive one with CSS on `:root[data-theme]`. Both lazy-loaded, so the hidden one isn't downloaded. Identical layout, so the swap doesn't shift anything. Alt text and caption shared.
-- [ ] **Caption as children**, rendered in the `<figcaption>`. Keep the `caption` string prop.
-- [ ] **GIFs through `Picture`** with `formats={['webp']}` and `fallbackFormat="gif"`, replacing the plain-`<img>` branch.
-- [ ] **Print** shows `src`.
-- [ ] **Feeds** (`src/utils/feed-html.ts`) show `src` once and drop the hidden copy.
-- [ ] **Pagefind, llms.txt** and anything else reading post content ignore the hidden copy.
-- [ ] Styleguide example with an imported pair.
+- [x] Add `darkSrc` and `lightSrc` props. `src` is the image you wrote. `darkSrc` replaces it in dark mode, `lightSrc` in light mode. If both are given, `src` is never shown: warn at build time.
+- [x] Render both images, and hide the inactive one with CSS on `:root[data-theme]`. Both lazy-loaded, so the hidden one isn't downloaded. Identical layout, so the swap doesn't shift anything. Alt text and caption shared.
+- [x] **Caption as children**, rendered in the `<figcaption>`. Keep the `caption` string prop.
+- [x] **GIFs through `Picture`** with `formats={['webp']}` and `fallbackFormat="gif"`, replacing the plain-`<img>` branch.
+- [x] **Print** shows `src`.
+- [x] **Feeds** (`src/utils/feed-html.ts`) show `src` once and drop the hidden copy.
+- [x] **Pagefind, llms.txt** and anything else reading post content ignore the hidden copy.
+- [x] Styleguide example with an imported pair.
 
 ## Phase 4: Markdown images
 
@@ -59,7 +59,7 @@ The markdown route: what `![alt|options](path "caption")` turns into. See "Appro
 - [ ] **Variant lookup:** exact-path `import.meta.glob` expressions in the attributes for `.light`/`.dark` siblings of the filename written. A written path that's itself a `.light`/`.dark` file gets no lookup. A written path that doesn't exist is an error. Check what happens with glob characters (`[`, `{`, `*`) in a filename. Tests for the rules.
 - [ ] **Remove the `img` → `BasicImage` mapping** and retire `satteri-image-caption.mjs` and `satteri-unwrap-images.mjs`. `Grid` galleries must still work.
 - [ ] **Fix `generateSummary()`'s image stripping** so titles containing `)` and linked images don't leak into descriptions.
-- [ ] If Danny agrees (brief, "Approach" item 6): **drop `BasicImage`'s site-wide asset glob**. The plugin rewrites `src="/src/assets/…"` on hand-written `<BasicImage>` into an import, and `.astro` callers import their images.
+- [ ] **Drop `BasicImage`'s site-wide asset glob** (brief, "Approach" item 6). The plugin rewrites `src="/src/assets/…"` on hand-written `<BasicImage>` into an import, and `.astro` callers import their images.
 - [ ] Check that inline images, linked images and `Grid` galleries behave as the brief describes (M7, M8), without writing special-case code unless something is actually broken.
 
 ## Phase 5: Frame redesign
