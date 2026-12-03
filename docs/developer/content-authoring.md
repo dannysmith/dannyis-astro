@@ -123,9 +123,7 @@ import photo from '@assets/articles/my-article/photo.jpg';
 
 (The image asset still needs importing — only the `BasicImage` component is auto-imported.)
 
-A `caption` renders as a `<figcaption>` and is independent of the alt text (it takes
-precedence over `showAlt`). `sourceUrl`/`sourceTitle` still append a source credit to it.
-In `.mdx` files you can also add a caption to a plain markdown image via its title string —
+`alt` is required (use `""` for decorative images). A `caption` renders as a `<figcaption>` and is independent of the alt text; put any credit or source in the caption. Other props (`width`, `loading`, `class`…) pass through to the image. In `.mdx` files you can also add a caption to a plain markdown image via its title string —
 the third quoted argument becomes the caption:
 
 ```mdx

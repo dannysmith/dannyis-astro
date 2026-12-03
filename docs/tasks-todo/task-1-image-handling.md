@@ -10,16 +10,16 @@ Each phase should leave the site working and pass `bun run check:all`. For visua
 
 Changes that need no further decisions. They make the starting point smaller and cleaner before the bigger work.
 
-- [ ] **Remove `showAlt`, `sourceUrl` and `sourceTitle`** from `BasicImage`. Migrate their uses in `src/content/articles/article-styleguide.mdx` and `src/pages/styleguide/components.astro`. Where an example showed attribution, put it in the caption text.
-- [ ] **Make `alt` required** (empty string allowed for decorative images).
-- [ ] **Formats: AVIF → WebP → JPEG `<img>`.** Change `formats` to `['avif', 'webp']` and keep `fallbackFormat="jpg"`, dropping the redundant `image/jpeg` `<source>`. Leave the GIF branch alone until phase 2 settles it.
-- [ ] **Remote and public images render a plain `<img>`** inside the figure: any `http(s)` URL, and paths into `public/` such as `/uploads/…`. Hotlinked, not optimised, even for hosts in `image.remotePatterns`. `width`/`height` are optional and passed straight through. Remove the made-up 800×400 default.
-- [ ] **Pass unknown props through to the image**, spread after our defaults so a passed value wins. Merge `class` with ours. Type the props against Astro's `Picture` props, so `astro check` catches typos.
-- [ ] **Fix `src` typing:** it accepts `ImageMetadata` as well as strings, and the type should say so.
-- [ ] **Frame and corner radius wrap only the image**, not the caption. Structure only: keep the current look until the frame redesign (phase 5).
-- [ ] **Bleed captions:** left-aligned for `bleed="left"`, right-aligned for `bleed="right"`, centred for `full`.
-- [ ] **`Grid` gets `bleed="left" | "right" | "full"`.** Pure layout: the grid breaks out of the article column the same way a bleeding image does, whatever is inside. Add a styleguide example.
-- [ ] **Lightbox reads `currentSrc`** instead of `src`, so it shows the format and size the browser actually chose rather than the JPEG fallback.
+- [x] **Remove `showAlt`, `sourceUrl` and `sourceTitle`** from `BasicImage`. Migrate their uses in `src/content/articles/article-styleguide.mdx` and `src/pages/styleguide/components.astro`. Where an example showed attribution, put it in the caption text.
+- [x] **Make `alt` required** (empty string allowed for decorative images).
+- [x] **Formats: AVIF → WebP → JPEG `<img>`.** Change `formats` to `['avif', 'webp']` and keep `fallbackFormat="jpg"`, dropping the redundant `image/jpeg` `<source>`. Leave the GIF branch alone until phase 2 settles it.
+- [x] **Remote and public images render a plain `<img>`** inside the figure: any `http(s)` URL, and paths into `public/` such as `/uploads/…`. Hotlinked, not optimised, even for hosts in `image.remotePatterns`. `width`/`height` are optional and passed straight through. Remove the made-up 800×400 default.
+- [x] **Pass unknown props through to the image**, spread after our defaults so a passed value wins. Merge `class` with ours. Type the props against Astro's `Picture` props, so `astro check` catches typos.
+- [x] **Fix `src` typing:** it accepts `ImageMetadata` as well as strings, and the type should say so.
+- [x] **Frame and corner radius wrap only the image**, not the caption. Structure only: keep the current look until the frame redesign (phase 5).
+- [x] **Bleed captions:** left-aligned for `bleed="left"`, right-aligned for `bleed="right"`, centred for `full`.
+- [x] **`Grid` gets `bleed="left" | "right" | "full"`.** Pure layout: the grid breaks out of the article column the same way a bleeding image does, whatever is inside. Add a styleguide example.
+- [x] **Lightbox reads `currentSrc`** instead of `src`, so it shows the format and size the browser actually chose rather than the JPEG fallback.
 
 ## Phase 2: Experiments
 

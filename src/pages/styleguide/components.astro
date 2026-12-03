@@ -1015,6 +1015,16 @@ Provide a title to skip the fetch or override it:
           <td><code>var(--space-s)</code></td>
           <td>Gap between items.</td>
         </tr>
+        <tr>
+          <td><code>bleed</code></td>
+          <td><code>'left' | 'right' | 'full'</code></td>
+          <td>—</td>
+          <td
+            >In an article, extends the whole grid beyond the content column, like <code
+              >BasicImage</code
+            >'s <code>bleed</code>.</td
+          >
+        </tr>
       </tbody>
     </WrappedTable>
     <Code
@@ -1043,7 +1053,7 @@ Provide a title to skip the fetch or override it:
       >) flow into the columns, and their captions and lightbox behaviour are preserved. In content,
       just wrap the markdown images — see the <a href="/writing/article-styleguide"
         >article styleguide</a
-      > for the rendered version.
+      > for the rendered version, including a full-bleed gallery with <code>bleed="full"</code>.
     </p>
     <Code
       lang="mdx"
@@ -1359,10 +1369,12 @@ Provide a title to skip the fetch or override it:
   <section id="basic-image" class="flow">
     <h2>BasicImage</h2>
     <p>
-      The BasicImage component is used for all images in markdown content. It renders gifs as plain
-      image elements and everything else using the Astro Picture component. It's optimised for
-      performance and uses a placeholder while loading, as well as supporting a few additional props
-      to control layout and styling.
+      The BasicImage component is used for all images in MDX content. Local images go through
+      Astro's Picture component as AVIF and WebP with a JPEG fallback. GIFs, remote URLs and files
+      in <code>public/</code> (such as <code>/uploads/…</code>) are hotlinked as a plain
+      <code>&lt;img&gt;</code>. Any prop not listed below (<code>loading</code>, <code>class</code>, <code
+        >quality</code
+      >…) is passed to the image and overrides BasicImage's defaults.
     </p>
     <WrappedTable>
       <thead>
@@ -1376,47 +1388,33 @@ Provide a title to skip the fetch or override it:
       <tbody>
         <tr>
           <td><code>src</code></td>
-          <td><code>string</code></td>
+          <td><code>ImageMetadata | string</code></td>
           <td><em>required</em></td>
-          <td>Image path (<code>/src/assets/…</code>) or remote URL.</td>
+          <td
+            >An imported image, a <code>/src/assets/…</code> or <code>/assets/…</code> path, a path in
+            <code>public/</code> or a remote URL.</td
+          >
         </tr>
         <tr>
           <td><code>alt</code></td>
           <td><code>string</code></td>
-          <td><code>''</code></td>
-          <td>Alt text.</td>
+          <td><em>required</em></td>
+          <td>Alt text. Use <code>""</code> for purely decorative images.</td>
         </tr>
         <tr>
           <td><code>framed</code></td>
           <td><code>boolean</code></td>
           <td><code>false</code></td>
           <td
-            >Adds a border and subtle shadow. Intended only for use when an image's background is
-            too similar to the page background.</td
+            >Adds a border around the image. Intended only for use when an image's background is too
+            similar to the page background.</td
           >
         </tr>
         <tr>
           <td><code>caption</code></td>
           <td><code>string</code></td>
           <td>—</td>
-          <td
-            >Visible caption, independent of the alt text. Takes precedence over <code>showAlt</code
-            >.</td
-          >
-        </tr>
-        <tr>
-          <td><code>showAlt</code></td>
-          <td><code>boolean</code></td>
-          <td><code>false</code></td>
-          <td
-            >Show the alt text as a visible caption (fallback when no <code>caption</code> is set).</td
-          >
-        </tr>
-        <tr>
-          <td><code>sourceUrl</code> / <code>sourceTitle</code></td>
-          <td><code>string</code></td>
-          <td>—</td>
-          <td>Attribution link and label shown in the caption.</td>
+          <td>Visible caption, independent of the alt text. Put any credit or source in here.</td>
         </tr>
         <tr>
           <td><code>bleed</code></td>
@@ -1430,7 +1428,10 @@ Provide a title to skip the fetch or override it:
           <td><code>width</code> / <code>height</code></td>
           <td><code>number</code></td>
           <td>—</td>
-          <td>Explicit dimensions.</td>
+          <td
+            >Display size. Astro never upscales, so <code>width</code> mainly keeps small images (like
+            phone screenshots) small. Optional for remote and public images.</td
+          >
         </tr>
       </tbody>
     </WrappedTable>
@@ -1490,33 +1491,35 @@ Provide a title to skip the fetch or override it:
       />
     </ResizableContainer>
 
-    <p>
-      The alt text can be reused as the caption with <code>showAlt</code>, plus an optional source
-      credit:
-    </p>
+    <h3 id="basic-image-framed-caption">Framed with caption</h3>
+    <p>The frame wraps only the image. The caption sits outside it.</p>
     <Code
       lang="mdx"
-      code={'<BasicImage\n  src="/src/assets/articles/styleguide-image.jpg"\n  alt="Modern architectural details with natural light"\n  showAlt\n  sourceUrl="https://unsplash.com"\n  sourceTitle="Unsplash"\n/>'}
+      code={'<BasicImage\n  src="/src/assets/articles/styleguide-image.jpg"\n  alt="…"\n  caption="Modern architectural details, from Unsplash"\n  framed\n/>'}
     />
     <ResizableContainer>
       <BasicImage
         src="/src/assets/articles/styleguide-image.jpg"
-        alt="Modern architectural details with natural light"
-        showAlt
-        sourceUrl="https://unsplash.com"
-        sourceTitle="Unsplash"
+        alt="Architectural photograph combining frame and caption treatments"
+        caption="Modern architectural details, from Unsplash"
+        framed
       />
     </ResizableContainer>
 
-    <h3 id="basic-image-framed-caption">Framed with caption</h3>
+    <h3 id="basic-image-width">Small images</h3>
+    <p>
+      Images display at their natural size up to the column width. Set <code>width</code> to keep one
+      smaller, such as a phone screenshot:
+    </p>
+    <Code
+      lang="mdx"
+      code={'<BasicImage src="/src/assets/articles/styleguide-image.jpg" alt="…" width={300} />'}
+    />
     <ResizableContainer>
       <BasicImage
         src="/src/assets/articles/styleguide-image.jpg"
-        alt="Architectural photograph combining frame and caption treatments"
-        framed
-        showAlt
-        sourceUrl="https://unsplash.com"
-        sourceTitle="Unsplash"
+        alt="A small version of the architectural photograph"
+        width={300}
       />
     </ResizableContainer>
 

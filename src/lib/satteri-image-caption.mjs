@@ -8,8 +8,8 @@
  * The third quoted string is the CommonMark image `title`. This plugin moves
  * it onto the `img` element as a `caption` property, which surfaces as the
  * `caption` prop on the BasicImage component (see MDX_COMPONENT_REMAPPING).
- * BasicImage then renders it inside the `<figcaption>`, taking precedence over
- * `showAlt` (see `src/components/mdx/BasicImage.astro`). The original `title`
+ * BasicImage then renders it inside the `<figcaption>` (see
+ * `src/components/mdx/BasicImage.astro`). The original `title`
  * is removed so it doesn't also emit a redundant HTML `title` attribute.
  *
  * Why the HAST stage? `@astrojs/mdx`'s img→component plugin runs *after* user
