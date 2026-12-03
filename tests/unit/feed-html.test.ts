@@ -81,6 +81,14 @@ describe('cleanFeedHtml', () => {
         '<figure><img src="https://danny.is/a.webp" alt="Alt text"><figcaption>A caption</figcaption></figure>',
       )
     })
+
+    it('keeps one image of a light/dark pair', () => {
+      expect(
+        clean(
+          '<figure><div><picture><img src="/light.jpg" alt="A" data-theme-only="light"></picture><picture><img src="/dark.jpg" alt="A" data-theme-only="dark" data-theme-alternate></picture></div></figure>',
+        ),
+      ).toBe('<figure><div><img src="https://danny.is/light.jpg" alt="A"></div></figure>')
+    })
   })
 
   describe('things readers cannot show', () => {

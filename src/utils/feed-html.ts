@@ -15,6 +15,8 @@
  *   whose content is in a `code` attribute) become plain code blocks.
  * - Markdown image captions (a `caption` attribute meant for BasicImage)
  *   become a `<figure>` with a `<figcaption>`.
+ * - A BasicImage with light/dark variants keeps one image: the other theme's
+ *   copy (`data-theme-alternate`) is removed.
  * - Mermaid diagrams become their RSS-only image (or a link to the post if
  *   they have none), and interactive islands become a link to the post.
  * - Every iframe is followed by a link: its fallback content, or its source.
@@ -176,6 +178,9 @@ function replacement(node: Element, link: string): ElementContent[] | undefined 
   const nodeClasses = classes(node)
 
   if (DROP_TAGS.has(tagName)) return []
+
+  // The other theme's copy of a BasicImage with light/dark variants.
+  if (properties.dataThemeAlternate !== undefined) return []
 
   // Footnotes: the heading is screen-reader-only on the site, so an <hr>
   // separates the list from the post instead.

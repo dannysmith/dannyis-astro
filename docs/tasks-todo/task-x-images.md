@@ -381,6 +381,13 @@ What we output today, for one 892px screenshot (`/writing/margin-annotations/`):
 - **GIF detection** now uses the image's `format`, so imported GIFs also get the plain `<img>`. Before, only string paths ending in `.gif` did.
 - **There was no `class` to merge.** `BasicImage` sets no class on `Picture`, and Astro puts a passed `class` on the `<img>`, so `class` simply passes through.
 
+### Learned in phase 3
+
+- **The swap works as planned in Chromium.** With the OS in light or dark mode, only the active image is downloaded. Toggling the theme loads the other one when it first shows. Printing in dark mode shows and loads `src`.
+- **Without JavaScript, both images download.** The right one shows (the CSS falls back to `prefers-color-scheme` when there is no `data-theme`), but browsers ignore `loading="lazy"` when scripting is off, to stop it being used for tracking.
+- **Print is only checked in Chromium.** The print rule displays `src` even if it was hidden, and it then loads. Whether every browser fetches a lazy image that only appears for print is untested.
+- **Feeds** drop the image marked `data-theme-alternate`, so they get `src`, or `lightSrc` when both variants are given. `data-pagefind-ignore` keeps the alternate out of search. The `.md` routes and `llms.txt` work from the MDX source, so a hidden copy never reaches them.
+
 ### Learned in phase 2 (experiments)
 
 **GIFs.** Run through `Picture`, an animated GIF's AVIF comes out as one still frame (Sharp can't write animated AVIF), so with AVIF first every modern browser would show it frozen. The WebP keeps every frame and loops (Astro sets `loop: 0` for GIF input), and the GIF fallback stays animated. On a 20-frame test GIF: GIF 156KB, animated WebP 104KB.
@@ -411,7 +418,7 @@ At 3× zoom, AVIF's small text is as close to the PNG as WebP's, and coloured te
 - **Incremental build:** adding a variant re-rendered that post's HTML page and no other (plus every `.md` route, which `src/utils/content-markdown.ts`'s own glob of all assets already causes; they're cheap). The new variant was in the output.
 - **But only with `BasicImage`'s own glob narrowed.** `BasicImage` resolves `/src/assets/…` strings through `import.meta.glob('/src/assets/**/*')`, and nearly every page imports it, so adding *any* file under `src/assets` re-renders every page. That's true today and has nothing to do with variants. See "Approach for phases 3 and 4".
 
-**Captions.** Sätteri exports `markdownToMdast`, so the plugin parses the title and puts its inline nodes straight in as the element's children. Links, emphasis and code render in the `<figcaption>`, through the site's own components (`a` → `SmartLink`). Feeds render posts through the Container API with the same components, so they get the markdown too.
+**Captions.** Sätteri exports `markdownToMdast`, so the plugin parses the title and puts its inline nodes straight in as the element's children. Links, emphasis and code render in the `<figcaption>`, through the site's own components (`a` → `SmartLink`). Feeds render `<Content />` without the component mapping (`src/components/layout/FeedItem.astro`), so markdown images reach them as plain `<img>` with a `caption` attribute. But the plugin writes `<BasicImage>` explicitly, which renders in feeds as it does on the page, so feeds get the markdown captions too.
 
 **`|` in alt text** reaches the mdast plugin untouched. (Inside a GFM table cell it would split the cell, but a lone image can't be in a table.)
 
@@ -438,7 +445,7 @@ Settled by the experiments:
    The prototype is in `docs/tasks-todo/temporary/satteri-markdown-images.prototype.mjs` (no alt options or tests yet).
 4. **`BasicImage` takes the caption as children** (rendered in the `<figcaption>`), keeping the `caption` string prop for direct use.
 5. **The `img` → `BasicImage` mapping is removed.** Linked and inline images then render through Astro's `<Image>`. `satteri-image-caption.mjs` and `satteri-unwrap-images.mjs` are both retired. Titles on inline images become ordinary `title` attributes again.
-6. **Open: drop `BasicImage`'s site-wide asset glob?** Without it, adding an image re-renders only the posts that use it, instead of the whole site. That means no glob-resolved string paths in `BasicImage`: the plugin would also rewrite `src="/src/assets/…"` on hand-written `<BasicImage>` in MDX into an import, and `.astro` files (the styleguide) would import their images. Every form an author writes in MDX keeps working.
+6. **`BasicImage`'s site-wide asset glob is dropped** (Danny agreed). Without it, adding an image re-renders only the posts that use it, instead of the whole site. That means no glob-resolved string paths in `BasicImage`: the plugin would also rewrite `src="/src/assets/…"` on hand-written `<BasicImage>` in MDX into an import, and `.astro` files (the styleguide) would import their images. Every form an author writes in MDX keeps working.
 
 ## Open questions
 

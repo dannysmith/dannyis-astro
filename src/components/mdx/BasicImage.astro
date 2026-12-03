@@ -5,12 +5,17 @@
  * can be used directly like Astro's Picture.
  *
  * - Local images (imported, or a `/src/assets/…` or `/assets/…` path) render
- *   through Picture as AVIF and WebP sources with a JPEG <img> fallback.
+ *   through Picture as AVIF and WebP sources with a JPEG <img> fallback. GIFs
+ *   get animated WebP with the GIF as the fallback, since AVIF would freeze them.
  * - Remote URLs and files in `public/` (e.g. `/uploads/…`) are hotlinked as a
  *   plain <img>.
- * - GIFs render as a plain <img> so they keep animating.
+ * - `darkSrc` / `lightSrc` swap in a different image for that theme. Both
+ *   images are in the page and CSS hides the inactive one; it's lazy-loaded, so
+ *   it isn't downloaded until it's shown. Print and feeds get the image `src`
+ *   (or `lightSrc` when both variants are given, since `src` is then unused).
+ * - The caption is the `caption` prop or the children, which may hold markup.
  *
- * Any other prop (width, height, class, loading…) goes to the image and
+ * Any other prop (width, height, class, loading…) goes to the image(s) and
  * overrides the defaults set here.
  */
 import { Picture } from 'astro:assets'
@@ -21,8 +26,14 @@ import type { ComponentProps } from 'astro/types'
 // Omit would merge its members, so omit from each member separately.
 type OmitEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
+type Source = ImageMetadata | string
+
 type Props = OmitEach<ComponentProps<typeof Picture>, 'src' | 'alt'> & {
-  src: ImageMetadata | string
+  src: Source
+  /** Shown instead of `src` in dark mode. */
+  darkSrc?: Source
+  /** Shown instead of `src` in light mode. */
+  lightSrc?: Source
   /** Required. Use an empty string for purely decorative images. */
   alt: string
   caption?: string
@@ -31,26 +42,42 @@ type Props = OmitEach<ComponentProps<typeof Picture>, 'src' | 'alt'> & {
   framed?: boolean
 }
 
-const { src, alt, caption, bleed, framed = false, ...imageProps } = Astro.props
+const { src, darkSrc, lightSrc, alt, caption, bleed, framed = false, ...imageProps } = Astro.props
 
 const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*')
 
-// A local image, or the URL of one to hotlink.
-let image: ImageMetadata | undefined
-let url: string | undefined
-
-if (typeof src !== 'string') {
-  image = src
-} else if (src.startsWith('/src/assets/') || src.startsWith('/assets/')) {
-  const path = src.startsWith('/assets/') ? `/src${src}` : src
+/** A local image's metadata, or the URL of an image to hotlink. */
+async function resolve(source: Source): Promise<Source> {
+  if (typeof source !== 'string') return source
+  if (!source.startsWith('/src/assets/') && !source.startsWith('/assets/')) return source
+  const path = source.startsWith('/assets/') ? `/src${source}` : source
   const load = assets[path]
-  if (!load) throw new Error(`BasicImage: no image at ${src}`)
-  image = (await load()).default
-} else {
-  url = src
+  if (!load) throw new Error(`BasicImage: no image at ${source}`)
+  return (await load()).default
 }
 
-const isGif = image?.format === 'gif'
+const name = (source: Source) => (typeof source === 'string' ? source : source.src)
+
+if (darkSrc && lightSrc) {
+  console.warn(
+    `BasicImage: ${name(src)} has both a light and a dark variant, so it is never shown itself.`,
+  )
+}
+
+// What shows in each theme. With variants, the one that isn't `src` (or the
+// dark one, when both are variants) is the alternate: print and feeds drop it.
+const light = lightSrc ?? src
+const dark = darkSrc ?? (lightSrc ? src : undefined)
+const variants = dark
+  ? [
+      { theme: 'light', source: light, alternate: light !== src && dark === src },
+      { theme: 'dark', source: dark, alternate: dark !== src },
+    ]
+  : [{ theme: undefined, source: src, alternate: false }]
+
+const images = await Promise.all(
+  variants.map(async variant => ({ ...variant, source: await resolve(variant.source) })),
+)
 
 // Match the rendered width so browsers pick a sensibly sized file. The text
 // column caps at --measure-standard (70ch ≈ 700px); bleeds span wider. With an
@@ -62,28 +89,40 @@ const sizes = imageProps.width
     : bleed
       ? '(min-width: 1024px) 1000px, 100vw'
       : '(min-width: 768px) 700px, 100vw'
+
+const hasCaption = Boolean(caption) || Astro.slots.has('default')
 ---
 
 <figure class:list={['figure', bleed && `bleed-${bleed}`, { framed }]}>
   <div class="image-wrapper">
     {
-      image && !isGif ? (
-        <Picture
-          src={image}
-          alt={alt}
-          formats={['avif', 'webp']}
-          fallbackFormat="jpg"
-          sizes={sizes}
-          loading="lazy"
-          decoding="async"
-          {...imageProps}
-        />
-      ) : (
-        <img src={url ?? image?.src} alt={alt} loading="lazy" decoding="async" {...imageProps} />
-      )
+      images.map(({ theme, alternate, source }) => {
+        const attributes = {
+          alt,
+          loading: 'lazy',
+          decoding: 'async',
+          'data-theme-only': theme,
+          'data-theme-alternate': alternate || undefined,
+          'data-pagefind-ignore': alternate || undefined,
+        } as const
+        if (typeof source === 'string') {
+          return <img src={source} {...attributes} {...imageProps} />
+        }
+        const isGif = source.format === 'gif'
+        return (
+          <Picture
+            src={source}
+            formats={isGif ? ['webp'] : ['avif', 'webp']}
+            fallbackFormat={isGif ? 'gif' : 'jpg'}
+            sizes={sizes}
+            {...attributes}
+            {...imageProps}
+          />
+        )
+      })
     }
   </div>
-  {caption && <figcaption>{caption}</figcaption>}
+  {hasCaption && <figcaption>{caption ?? <slot />}</figcaption>}
 </figure>
 
 <style>
@@ -131,5 +170,35 @@ const sizes = imageProps.width
 
   .bleed-right figcaption {
     text-align: end;
+  }
+
+  /* Theme variants: hide the image for the theme that isn't active. The theme
+     script sets data-theme; without JavaScript there's none, so follow the OS. */
+  :global(:root[data-theme='dark']) .image-wrapper :global([data-theme-only='light']),
+  :global(:root[data-theme='light']) .image-wrapper :global([data-theme-only='dark']) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) .image-wrapper :global([data-theme-only='light']) {
+      display: none;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .image-wrapper :global([data-theme-only='dark']) {
+      display: none;
+    }
+  }
+
+  /* Print shows the primary image, whatever the theme */
+  @media print {
+    .image-wrapper :global([data-theme-only]) {
+      display: block !important;
+    }
+
+    .image-wrapper :global([data-theme-alternate]) {
+      display: none !important;
+    }
   }
 </style>
