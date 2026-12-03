@@ -133,13 +133,36 @@ This section shows different image layouts and treatments.
 
 <BasicImage src={image1} alt="Example image" bleed="full" />
 
-### An image with alt shown
+### An image with a caption
 
-<BasicImage src={image1} alt="Example image" showAlt="true" />
+<BasicImage src={image1} alt="Example image" caption="A wooden deck with striped columns" />
 
-### Framed image with alt and source shown
+### Framed image with a caption and source
 
-<BasicImage src={image1} alt="Example image" showAlt="true" sourceTitle="https://google.com" sourceUrl="http://google.com" framed="true" />
+<BasicImage src={image1} alt="Example image" caption="A wooden deck with striped columns, from Unsplash" framed />
+
+### Bleeding images with captions
+
+<BasicImage src={image1} alt="Example image" bleed="left" caption="A left-bleed caption sits on the left" />
+
+<BasicImage src={image1} alt="Example image" bleed="right" caption="A right-bleed caption sits on the right" />
+
+<BasicImage src={image1} alt="Example image" bleed="full" caption="A full-bleed caption is centred" />
+
+### A full-bleed grid
+
+<Grid columns={3} bleed="full">
+  <BasicImage src={image1} alt="Example image" caption="One" />
+  <BasicImage src={image1} alt="Example image" caption="Two" />
+  <BasicImage src={image1} alt="Example image" caption="Three" />
+</Grid>
+
+### A left-bleed grid
+
+<Grid bleed="left">
+  <BasicImage src={image1} alt="Example image" />
+  <BasicImage src={image1} alt="Example image" />
+</Grid>
 
 ## Typography & Inline Styles
 

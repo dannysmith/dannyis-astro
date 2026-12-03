@@ -1,156 +1,135 @@
 ---
+/**
+ * BasicImage renders a content image as a <figure> with an optional caption.
+ * Markdown images in MDX are mapped to it (src/config/mdx-components.ts), and it
+ * can be used directly like Astro's Picture.
+ *
+ * - Local images (imported, or a `/src/assets/…` or `/assets/…` path) render
+ *   through Picture as AVIF and WebP sources with a JPEG <img> fallback.
+ * - Remote URLs and files in `public/` (e.g. `/uploads/…`) are hotlinked as a
+ *   plain <img>.
+ * - GIFs render as a plain <img> so they keep animating.
+ *
+ * Any other prop (width, height, class, loading…) goes to the image and
+ * overrides the defaults set here.
+ */
 import { Picture } from 'astro:assets'
 import type { ImageMetadata } from 'astro'
+import type { ComponentProps } from 'astro/types'
 
-interface Props {
-  src: string
-  height?: number
-  width?: number
-  bleed?: 'left' | 'right' | 'full'
-  alt?: string
-  showAlt?: boolean
+// Picture's props are a union (local/remote, widths/densities), and a plain
+// Omit would merge its members, so omit from each member separately.
+type OmitEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
+
+type Props = OmitEach<ComponentProps<typeof Picture>, 'src' | 'alt'> & {
+  src: ImageMetadata | string
+  /** Required. Use an empty string for purely decorative images. */
+  alt: string
   caption?: string
-  sourceUrl?: string
-  sourceTitle?: string
+  /** Break out of the text column. Only has an effect in the article layout. */
+  bleed?: 'left' | 'right' | 'full'
   framed?: boolean
 }
 
-const {
-  src,
-  height,
-  width,
-  bleed = null,
-  alt = '',
-  showAlt = false,
-  caption,
-  sourceUrl,
-  sourceTitle,
-  framed = false,
-} = Astro.props
+const { src, alt, caption, bleed, framed = false, ...imageProps } = Astro.props
 
-// A caption (explicit prop, or markdown image title) takes precedence over the
-// alt text. `showAlt` falls back to rendering the alt as the caption.
-const captionText = caption || (showAlt ? alt : '')
-const showCaption = Boolean(captionText)
+const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*')
 
-// Use glob import to get all images
-const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*')
+// A local image, or the URL of one to hotlink.
+let image: ImageMetadata | undefined
+let url: string | undefined
 
-// Handle both "/src/assets" (from content editors) and "/assets" paths
-const imageSrc =
-  typeof src === 'string' && src.startsWith('/src/assets')
-    ? (await images[src]()).default
-    : typeof src === 'string' && src.startsWith('/assets')
-      ? (await images['/src' + src]()).default
-      : src
+if (typeof src !== 'string') {
+  image = src
+} else if (src.startsWith('/src/assets/') || src.startsWith('/assets/')) {
+  const path = src.startsWith('/assets/') ? `/src${src}` : src
+  const load = assets[path]
+  if (!load) throw new Error(`BasicImage: no image at ${src}`)
+  image = (await load()).default
+} else {
+  url = src
+}
 
-const isGif = typeof src === 'string' && src.toLowerCase().endsWith('.gif')
+const isGif = image?.format === 'gif'
 
-// For remote images without dimensions, provide reasonable defaults to prevent build errors
-const isRemoteImage =
-  typeof src === 'string' && (src.startsWith('http') || src.startsWith('/uploads'))
-const defaultWidth = width || (isRemoteImage ? 800 : undefined)
-const defaultHeight = height || (isRemoteImage ? 400 : undefined)
-
-// Match the actual rendered width so browsers pick a sensibly-sized variant.
-// Prose column caps at --measure-standard (70ch ≈ 700px); bleeds span wider.
-const sizes =
-  bleed === 'full'
+// Match the rendered width so browsers pick a sensibly sized file. The text
+// column caps at --measure-standard (70ch ≈ 700px); bleeds span wider. With an
+// explicit width, Astro's own `sizes` for that width is already right.
+const sizes = imageProps.width
+  ? undefined
+  : bleed === 'full'
     ? '100vw'
-    : bleed === 'left' || bleed === 'right'
+    : bleed
       ? '(min-width: 1024px) 1000px, 100vw'
       : '(min-width: 768px) 700px, 100vw'
 ---
 
-<figure
-  class:list={[
-    'figure',
-    { framed },
-    { 'bleed-left': bleed === 'left' },
-    { 'bleed-right': bleed === 'right' },
-    { 'bleed-full': bleed === 'full' },
-  ]}
->
-  <div class:list={['image-wrapper']}>
+<figure class:list={['figure', bleed && `bleed-${bleed}`, { framed }]}>
+  <div class="image-wrapper">
     {
-      isGif ? (
-        <img
-          src={typeof imageSrc === 'string' ? src : imageSrc.src}
-          alt={alt}
-          height={defaultHeight}
-          width={defaultWidth}
-          loading="lazy"
-        />
-      ) : (
+      image && !isGif ? (
         <Picture
-          src={imageSrc as ImageMetadata}
+          src={image}
           alt={alt}
-          formats={['avif', 'webp', 'jpg']}
+          formats={['avif', 'webp']}
           fallbackFormat="jpg"
           sizes={sizes}
-          height={defaultHeight}
-          width={defaultWidth}
           loading="lazy"
           decoding="async"
+          {...imageProps}
         />
+      ) : (
+        <img src={url ?? image?.src} alt={alt} loading="lazy" decoding="async" {...imageProps} />
       )
     }
   </div>
-  {
-    showCaption &&
-      (sourceUrl ? (
-        <figcaption>
-          {captionText} (source: <a href={sourceUrl}>{sourceTitle}</a>)
-        </figcaption>
-      ) : (
-        <figcaption>{captionText}</figcaption>
-      ))
-  }
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
   .figure {
-    grid-column: 2 / 3 !important;
-    border-radius: var(--radius-xs);
     text-align: center;
     margin-inline: auto;
-    overflow: hidden;
 
     figcaption {
       padding: var(--space-2xs) var(--space-xs);
       font-size: var(--font-size-sm);
     }
+  }
 
-    &.framed {
+  /* Inline-block shrink-wraps the image, so the corner radius and frame sit on
+     the image itself rather than the full width of the figure. */
+  .image-wrapper {
+    display: inline-block;
+    vertical-align: top; /* Removes the baseline gap under the image */
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+
+    .framed & {
       border: var(--border-width-hairline) solid var(--color-accent);
-
-      figcaption {
-        border-top: var(--border-width-hairline) solid var(--color-accent);
-      }
     }
 
-    &.bleed-left {
-      grid-column: 1 / 3 !important;
-      border-top-left-radius: 0;
-      border-bottom-left-radius: 0;
+    .bleed-left & {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
     }
 
-    &.bleed-right {
-      grid-column: 2 / 4 !important;
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
+    .bleed-right & {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
     }
 
-    &.bleed-full {
-      grid-column: 1 / 4 !important;
+    .bleed-full & {
       border-radius: 0;
     }
   }
 
-  /* Inline-block shrink-wraps the image so the ::before placeholder
-     never exceeds image dimensions */
-  .image-wrapper {
-    display: inline-block;
-    vertical-align: top; /* Removes baseline gap inside framed figures */
+  /* Captions follow the bleed: a left bleed's caption sits at the left, and so on */
+  .bleed-left figcaption {
+    text-align: start;
+  }
+
+  .bleed-right figcaption {
+    text-align: end;
   }
 </style>

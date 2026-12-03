@@ -6,6 +6,8 @@
  *   columns - Target number of columns (default: 2)
  *   rows    - Number of rows with equal height (default: 1, usually auto)
  *   gap     - Gap between items (default: var(--space-s))
+ *   bleed   - 'left' | 'right' | 'full': break out of the text column, as
+ *             BasicImage's `bleed` does. Only has an effect in the article layout.
  *
  * Responsive behavior:
  *   Columns automatically collapse when the container gets narrow.
@@ -22,12 +24,13 @@ export interface Props {
   columns?: number
   rows?: number
   gap?: string
+  bleed?: 'left' | 'right' | 'full'
 }
 
-const { columns = 2, rows = 1, gap = 'var(--space-s)' } = Astro.props
+const { columns = 2, rows = 1, gap = 'var(--space-s)', bleed } = Astro.props
 ---
 
-<div class="grid-wrapper">
+<div class:list={['grid-wrapper', bleed && `bleed-${bleed}`]}>
   <slot />
 </div>
 
@@ -46,13 +49,10 @@ const { columns = 2, rows = 1, gap = 'var(--space-s)' } = Astro.props
     margin-block-start: 0;
   }
 
-  /* BasicImage figures pin themselves to the Article prose grid's centre column
-     (grid-column: 2 / 3). Inside a Grid that would stack a gallery into one
-     column, so let figure children flow into this grid's own tracks. Relies on
-     rehype-unwrap-images having stripped the wrapping <p> so figures are direct
+  /* Let BasicImage figures fill their cell rather than centring. Relies on the
+     unwrap-images plugin having stripped the wrapping <p> so figures are direct
      children here. */
   .grid-wrapper > :global(.figure) {
-    grid-column: auto !important;
     margin-inline: 0;
   }
 </style>

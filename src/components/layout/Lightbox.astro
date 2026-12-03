@@ -59,8 +59,10 @@
     function openLightbox(clickedImg: HTMLImageElement) {
       lightbox.classList.add('is-open')
 
+      // currentSrc is the file the browser chose from <picture>/srcset (e.g. the
+      // AVIF), rather than the fallback in `src`.
       const image = new Image()
-      image.src = clickedImg.src
+      image.src = clickedImg.currentSrc || clickedImg.src
       image.onload = function () {
         lightboxCanvas.width = image.width
         lightboxCanvas.height = image.height

@@ -373,6 +373,14 @@ What we output today, for one 892px screenshot (`/writing/margin-annotations/`):
 - **Web practice** (web.dev, MDN): put the most efficient formats first (AVIF, then WebP) and keep a universally readable `<img>` last, with `type` on each `<source>` so the browser skips the ones it can't use without downloading them. AVIF support is around 93–95%, WebP around 96–97%. In practice the final fallback is used by old browsers, email clients, feed readers and scrapers.
 - **History:** the AVIF/WebP/JPEG set has been in `BasicImage` since its first version (August 2025). The site never served WebP only.
 
+### Learned in phase 1
+
+- **Typing against `Picture`.** Its props are a union (local or remote `src`, `widths` or `densities`), so a plain `Omit<…, 'src' | 'alt'>` merges the members and breaks. `BasicImage` omits from each member separately. Typos like `framd` are caught. A missing `alt` errors too, though the message talks about `width`/`height` because TypeScript reports it against the remote branch.
+- **`sizes` and `width`.** With an explicit `width`, Astro's own `sizes` (`(min-width: 300px) 300px, 100vw`) is already right, and our 700px one made browsers fetch a file twice as big as needed. `BasicImage` now only sets `sizes` when no width is given.
+- **Bleed placement lives in the article layout.** `Article.astro` places `.bleed-left`, `.bleed-right` and `.bleed-full` (next to the old `.full-bleed`), so `BasicImage` and `Grid` only add a class. The `!important` grid-column overrides in both components are gone.
+- **GIF detection** now uses the image's `format`, so imported GIFs also get the plain `<img>`. Before, only string paths ending in `.gif` did.
+- **There was no `class` to merge.** `BasicImage` sets no class on `Picture`, and Astro puts a passed `class` on the `<img>`, so `class` simply passes through.
+
 ## Open questions
 
 Besides the **Decide:** points in the proposed usage:
