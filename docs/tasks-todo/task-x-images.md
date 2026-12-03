@@ -381,15 +381,74 @@ What we output today, for one 892px screenshot (`/writing/margin-annotations/`):
 - **GIF detection** now uses the image's `format`, so imported GIFs also get the plain `<img>`. Before, only string paths ending in `.gif` did.
 - **There was no `class` to merge.** `BasicImage` sets no class on `Picture`, and Astro puts a passed `class` on the `<img>`, so `class` simply passes through.
 
+### Learned in phase 2 (experiments)
+
+**GIFs.** Run through `Picture`, an animated GIF's AVIF comes out as one still frame (Sharp can't write animated AVIF), so with AVIF first every modern browser would show it frozen. The WebP keeps every frame and loops (Astro sets `loop: 0` for GIF input), and the GIF fallback stays animated. On a 20-frame test GIF: GIF 156KB, animated WebP 104KB.
+
+**AVIF on screenshots.** Encoded as Astro does (Sharp defaults: AVIF quality 50, WebP 80, JPEG 80) at the width a 2× screen fetches:
+
+| Screenshot                 | PNG   | JPEG | WebP | AVIF |
+| -------------------------- | ----- | ---- | ---- | ---- |
+| Voicepad log (776w)        | 79KB  | 60KB | 34KB | 20KB |
+| Voicepad details (1048w)   | 142KB | 92KB | 53KB | 32KB |
+| Writing calendar (1280w)   | 181KB | 66KB | 36KB | 27KB |
+| Obsidian daily note (1280w)| 204KB | 56KB | 71KB | 19KB |
+
+At 3× zoom, AVIF's small text is as close to the PNG as WebP's, and coloured text is slightly crisper (Sharp's AVIF keeps full colour resolution; WebP halves it). No quality override needed.
+
+**Variant lookup: the plugin-emitted glob works**, with one change. MDX only allows `import`/`export` statements, so `const x = import.meta.glob(…)` is a compile error. Instead each lookup is an expression right in the JSX attribute, globbing one exact path:
+
+```jsx
+<BasicImage
+  src={__image0}
+  alt="…"
+  darkSrc={import.meta.glob("./photo.dark.png", { eager: true, import: 'default' })["./photo.dark.png"]}
+/>
+```
+
+- **Dev:** adding `photo.dark.png` shows up on a plain page refresh. Removing it does too. No restart, no edit to the post.
+- **Missing written path:** the plugin's `import` of it fails, so the page errors (500 in dev).
+- **Incremental build:** adding a variant re-rendered that post's HTML page and no other (plus every `.md` route, which `src/utils/content-markdown.ts`'s own glob of all assets already causes; they're cheap). The new variant was in the output.
+- **But only with `BasicImage`'s own glob narrowed.** `BasicImage` resolves `/src/assets/…` strings through `import.meta.glob('/src/assets/**/*')`, and nearly every page imports it, so adding *any* file under `src/assets` re-renders every page. That's true today and has nothing to do with variants. See "Approach for phases 3 and 4".
+
+**Captions.** Sätteri exports `markdownToMdast`, so the plugin parses the title and puts its inline nodes straight in as the element's children. Links, emphasis and code render in the `<figcaption>`, through the site's own components (`a` → `SmartLink`). Feeds render posts through the Container API with the same components, so they get the markdown too.
+
+**`|` in alt text** reaches the mdast plugin untouched. (Inside a GFM table cell it would split the cell, but a lone image can't be in a table.)
+
+**Linked and inline images today** both go through the `img` → `BasicImage` mapping. A linked image becomes `<a><figure>…</figure></a>` (valid, if odd). An inline image becomes `<p>Some text <figure>…</figure> more text.</p>`, which is invalid HTML: the browser ends the paragraph at the figure. **With the mapping removed**, both fall back to Astro's own `<Image>`: one optimised WebP `<img>`, sized and valid in a link or a line of text.
+
+**Other things found:**
+
+- `generateSummary()` (`src/utils/content-summary.ts`) strips images with `!\[[^\]]*\]\([^)]+\)`, which stops at the first `)`. A caption containing a link leaves `and ")` in the auto-generated description, and a linked image leaves `[](https://…)`. Fix in phase 4.
+- Since phase 1 passes unknown props through, a markdown image with a caption gets a bare `title` attribute: `satteri-image-caption.mjs` sets `title` to `null`, which arrives as `title={true}`. Harmless, and it goes away with that plugin in phase 4.
+- External links in MDX get `target`, `rel` and `class` twice (`SmartLink` and `satteriExternalLinks` both add them). Not image-related; left alone.
+
+## Approach for phases 3 and 4
+
+Settled by the experiments:
+
+1. **GIFs go through `Picture` with `formats={['webp']}` and `fallbackFormat="gif"`**: animated WebP, with the GIF as the `<img>`. The plain-`<img>` GIF branch goes. (The lightbox draws onto a canvas, which shows one frame: phase 6.)
+2. **AVIF stays at default quality.**
+3. **One Sätteri mdast plugin, `satteri-markdown-images.mjs`, turns markdown images in MDX into `<BasicImage>`.** For a paragraph whose content is only images (the same test `satteri-unwrap-images.mjs` uses today, so two images on consecutive lines still both convert), it replaces the paragraph with one `<BasicImage>` per image:
+   - a local path (relative or `/src/assets/…`) is imported; remote URLs and `public/` paths pass through as strings;
+   - `.light`/`.dark` siblings are looked up with exact-path globs in the attributes, as above; a path already naming a `.light`/`.dark` file gets no lookup;
+   - alt options are parsed off the alt (M6);
+   - the title becomes caption children via `markdownToMdast`.
+
+   The prototype is in `docs/tasks-todo/temporary/satteri-markdown-images.prototype.mjs` (no alt options or tests yet).
+4. **`BasicImage` takes the caption as children** (rendered in the `<figcaption>`), keeping the `caption` string prop for direct use.
+5. **The `img` → `BasicImage` mapping is removed.** Linked and inline images then render through Astro's `<Image>`. `satteri-image-caption.mjs` and `satteri-unwrap-images.mjs` are both retired. Titles on inline images become ordinary `title` attributes again.
+6. **Open: drop `BasicImage`'s site-wide asset glob?** Without it, adding an image re-renders only the posts that use it, instead of the whole site. That means no glob-resolved string paths in `BasicImage`: the plugin would also rewrite `src="/src/assets/…"` on hand-written `<BasicImage>` in MDX into an import, and `.astro` files (the styleguide) would import their images. Every form an author writes in MDX keeps working.
+
 ## Open questions
 
 Besides the **Decide:** points in the proposed usage:
 
-1. **GIFs and AVIF text quality.** Formats are decided (AVIF → WebP → JPEG `<img>`). Still to test: what an animated GIF does through `Picture` (Sharp can't write animated AVIF, so an AVIF source may freeze it on the first frame), and whether AVIF at default quality softens small text in screenshots.
+1. ~~**GIFs and AVIF text quality.**~~ Answered in phase 2: see above.
 2. **Lightbox:** keep the current canvas script (fixing `src` → `currentSrc`) or move to `<dialog>` + invoker commands? Open every figure image, or only those shown smaller than their real size? Gets its own phase either way.
 3. **What does right-click → save give you?** It's whichever generated version the browser picked, at a screen-appropriate width, not the original file. Good enough, or should the lightbox give access to the largest version?
 4. **Relative paths in `<BasicImage src="../../assets/…">`** (C1): worth supporting so markdown and component paths match?
-5. **Where variant lookup lives** (see the architecture idea below).
+5. ~~**Where variant lookup lives.**~~ Answered in phase 2: a Sätteri plugin writing exact-path globs (option 2 below).
 
 ### Architecture idea: a "dumb" BasicImage
 
