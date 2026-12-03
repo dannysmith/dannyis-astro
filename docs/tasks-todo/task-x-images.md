@@ -36,7 +36,9 @@ Starting point: [#176 Let BasicImage take a dark version of an image](https://gi
 - **Alt-text options:** one spelling each (`framed`, `fullbleed`, `leftbleed`, `rightbleed`, a plain number for width). Height stays component-only. Recognised options are removed from the alt text on this site. In other tools they show as typed, which isn't semantically terrible (M6).
 - **Unknown props go to the image, not the figure.** `BasicImage` is meant as a near drop-in for Astro's `Picture`/`Image` or a plain `<img>` that happens to wrap its image in a figure. So anything it doesn't handle itself goes to the image component, after our defaults so a passed value wins. `class` is merged with ours, not replaced (C4).
 - **Remote images are hotlinked.** A remote URL I write renders as a plain `<img>` pointing at the remote host: not downloaded, not optimised, not mirrored. That's different from what `mirrorImage` does for bookmark cards and book covers, where the site fetches images I never chose. If I want a remote image to live on my site, I'll download it and add it like any other (C6).
-- **Adding a variant must just work in `bun run dev`.** In builds, editing the post to bust its cache is acceptable, and better than complicating the caching. Building with `--force` (a full rebuild) is not acceptable.
+- **Adding a variant in `bun run dev` needs at most a page refresh**, never a dev server restart. In builds, editing the post to bust its cache is acceptable, and better than complicating the caching. Building with `--force` (a full rebuild) is not acceptable. Whatever is simplest within that.
+- **Formats: stay with `Picture`, serving AVIF → WebP, with a JPEG `<img>` as the last resort.** The JPEG fallback only reaches old browsers and simple tools (old feed readers and the like), where transparency doesn't matter. Drop the redundant `image/jpeg` `<source>`. GIFs keep a special case so they still animate: either the GIF itself or an animated format that works (e.g. WebP), decided by experiment.
+- **`BasicImage` is "dumb".** It renders `src` plus optional `darkSrc`/`lightSrc` and decides only what shows in which theme. Finding variant files is the markdown route's job. Which mechanism does that is still to be tested (see [Where variant lookup lives](#where-variant-lookup-lives)).
 
 ## Proposed usage
 
@@ -375,12 +377,7 @@ What we output today, for one 892px screenshot (`/writing/margin-annotations/`):
 
 Besides the **Decide:** points in the proposed usage:
 
-1. **Output formats.** Being discussed. Options:
-   - **A.** `Picture`, `avif` + `webp`, fallback in the source's own format. The textbook answer and Astro's own docs example, transparency kept everywhere. Costs a PNG fallback ladder, which is what pushed `dist/_astro` to 112MB last time.
-   - **B.** `Picture`, `avif` source with a `webp` `<img>` fallback. Two ladders, transparency kept. Drops only browsers without WebP, which are effectively gone. Feed readers get WebP.
-   - **C.** `Image`, `webp` only. One ladder, simplest, gives up AVIF's savings.
-
-   Needs measuring on real screenshots (file sizes, text sharpness, build size and time). Also check what happens to an animated GIF: Sharp can't write animated AVIF, so an AVIF source could freeze it on the first frame.
+1. **GIFs and AVIF text quality.** Formats are decided (AVIF → WebP → JPEG `<img>`). Still to test: what an animated GIF does through `Picture` (Sharp can't write animated AVIF, so an AVIF source may freeze it on the first frame), and whether AVIF at default quality softens small text in screenshots.
 2. **Lightbox:** keep the current canvas script (fixing `src` → `currentSrc`) or move to `<dialog>` + invoker commands? Open every figure image, or only those shown smaller than their real size? Gets its own phase either way.
 3. **What does right-click → save give you?** It's whichever generated version the browser picked, at a screen-appropriate width, not the original file. Good enough, or should the lightbox give access to the largest version?
 4. **Relative paths in `<BasicImage src="../../assets/…">`** (C1): worth supporting so markdown and component paths match?
@@ -396,10 +393,21 @@ Besides the **Decide:** points in the proposed usage:
 
 With the component written directly, variants are always explicit: `<BasicImage src={img} darkSrc={imgDark} />`. This needs imports or `/src/assets/…` strings, since a bare relative string can't be resolved from a component.
 
+### Where variant lookup lives
+
+Candidates for steps 1–2, to be tested:
+
+1. **Sätteri plugin checks the disk** (Astro Editor's approach). An mdast plugin replaces each lone markdown image with `<BasicImage>`, injects the imports, and checks for siblings with `existsSync`. Everything happens at build time in one place. But the check runs when the MDX is compiled, so a variant added later isn't seen until the post is saved again, and refreshing the page in dev isn't enough.
+2. **Sätteri plugin emits a glob.** Same plugin, but instead of touching the disk it writes an `import.meta.glob('./photo.{light,dark}.png', { eager: true, import: 'default' })` into the MDX beside each image's import and passes the results as `darkSrc`/`lightSrc`. Vite resolves the glob and watches it, so a new variant invalidates just that post, in dev and in incremental builds. No disk access, no custom caching. **Front-runner**, if Vite handles `import.meta.glob` inside MDX ESM as expected.
+3. **Thin wrapper component.** Markdown images map to a small component (instead of `BasicImage`) that parses the alt options, looks variants up in a site-wide `import.meta.glob('/src/assets/**/*')` and renders `BasicImage`. Plain Astro code and live in dev, but relative markdown paths reach components as already-imported `ImageMetadata`, so a plugin would still need to pass the original path along. Adding any asset would also re-render every page that uses it (HTML only; images stay cached).
+4. **Lookup inside `BasicImage`** (the issue's original idea). Rejected: it's the logic the "dumb `BasicImage`" decision moves out.
+5. **A Vite plugin with a virtual module** mapping each base image to its variants, rebuilt by the file watcher. Works, but it's custom machinery that does what `import.meta.glob` already does.
+
+Options 1 and 2 also make the plugin the one place that sees the raw markdown image. It can parse the alt options (M6), turn the title into caption markdown passed as children (C3), and replace the paragraph with the component, so the `<p>` unwrapping isn't needed for these images. That could retire both existing HAST image plugins. Inline images (inside a run of text) are left alone. Linked images need checking: their paragraph's child is a link, not an image.
+
 ## Implementation questions (parked)
 
-- Where steps 1–2 run. A Sätteri plugin can see the original path and the MDX file's location, but checking the disk at compile time misses variants added later (in dev, until the post is saved). A thin wrapper component that markdown images map to, resolving variants through `import.meta.glob`, keeps dev live. Relative markdown paths reach components as already-imported `ImageMetadata`, so the plugin may need to pass the original path along as a plain string.
-- Alt-text option parsing (M6) belongs wherever the alt text is first seen: the existing HAST caption plugin, a new mdast plugin, or the wrapper.
+- If the plugin replaces the `img` → `BasicImage` remap, what renders linked images and inline images? Probably Astro's own markdown image handling, which may be fine.
 - Whether `sizes` can be simplified (one rule per bleed) rather than dropped.
 - Typing the pass-through props against Astro's own `Picture`/`Image` prop types.
 - Tests for the alt-option parser and the variant rules. Styleguide and `docs/developer/content-authoring.md` updates. Migrating the existing direct `<BasicImage>` uses and the two styleguides.
