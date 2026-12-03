@@ -32,6 +32,11 @@ Starting point: [#176 Let BasicImage take a dark version of an image](https://gi
 - **Caption via `caption` prop or children: whichever suits the implementation**, ideally both (C3).
 - **`height` stays and is passed through**, and `BasicImage` passes any props it doesn't handle itself through to what it renders (C4). Exactly how needs discussing.
 - **The frame and border radius will wrap only the image**, not the caption.
+- **The file named in the markdown must exist.** If it doesn't, that's an error to fix in the markdown, whatever `.light`/`.dark` files happen to sit beside it. There's no "virtual base" logic (M5).
+- **Alt-text options:** one spelling each (`framed`, `fullbleed`, `leftbleed`, `rightbleed`, a plain number for width). Height stays component-only. Recognised options are removed from the alt text on this site. In other tools they show as typed, which isn't semantically terrible (M6).
+- **Unknown props go to the image, not the figure.** `BasicImage` is meant as a near drop-in for Astro's `Picture`/`Image` or a plain `<img>` that happens to wrap its image in a figure. So anything it doesn't handle itself goes to the image component, after our defaults so a passed value wins. `class` is merged with ours, not replaced (C4).
+- **Remote images are hotlinked.** A remote URL I write renders as a plain `<img>` pointing at the remote host: not downloaded, not optimised, not mirrored. That's different from what `mirrorImage` does for bookmark cards and book covers, where the site fetches images I never chose. If I want a remote image to live on my site, I'll download it and add it like any other (C6).
+- **Adding a variant must just work in `bun run dev`.** In builds, editing the post to bust its cache is acceptable, and better than complicating the caching. Building with `--force` (a full rebuild) is not acceptable.
 
 ## Proposed usage
 
@@ -104,7 +109,7 @@ assets/articles/
 
 No base file is needed for this. It isn't a special case: the lookup for `ae-sidebar.dark.png` is for `ae-sidebar.dark.dark.png`, which never exists.
 
-**Decide:** with only those two files, should `![…](../../assets/articles/ae-sidebar.png)` (a file that doesn't exist) give the swapping image? That would mean a pair never needs a third file, whether it's pinned in one place, swapping in another, or both. Without it, swapping needs a real base file.
+With only those two files, `![…](../../assets/articles/ae-sidebar.png)` is an error: the file it names doesn't exist. Swapping always starts from a real file.
 
 **M6. Display options in markdown.** Add them to the end of the alt text after `|`, as Obsidian does for width. They can come in any order.
 
@@ -120,9 +125,7 @@ No base file is needed for this. It isn't a special case: the lookup for `ae-sid
 - **`fullbleed`, `leftbleed`, `rightbleed`** are the same as `bleed="full"`, `"left"` and `"right"`.
 - **Parsing:** split the alt on `|`, then take options off the end while each one is recognised (trimmed and case-insensitive). The first unrecognised segment stops it, and everything before it stays as alt text. So `![Before | after comparison](…)` is untouched, because ` after comparison` isn't an option. Only the end of the alt is checked, and the options are removed from the alt text on this site.
 - In other renderers (GitHub, editors) the options show as part of the alt text. That's acceptable: `framed` or `fullbleed` even says something about the image. Only the bare number reads oddly.
-- **Decide:**
-  - Spellings. `fullbleed` is what I naturally type. Accept hyphenated forms (`full-bleed`, `bleed-full`) as well, or keep one spelling per option?
-  - Height. Obsidian also accepts `|300x200`. Leave height to the component, where it's rare anyway?
+- **One spelling per option**, no hyphenated alternatives. **No height in markdown:** Obsidian's `|300x200` isn't supported, and height is component-only.
 
 **M7. Several images side by side.**
 
@@ -164,7 +167,7 @@ import sidebar from '@assets/articles/ae-sidebar.png'
 <BasicImage src={sidebar} alt="The Astro Editor sidebar" />
 ```
 
-All three render the same as **M1**. Theme variants (M4) are found automatically for path strings. **Decide:** also allow relative paths in MDX (`src="../../assets/…"`), so markdown and component use the same paths? Possible if a build plugin rewrites them, as it would for markdown images.
+All three render the same as **M1**. Whether theme variants (M4) are found automatically for path strings depends on where variant lookup lives (see the architecture idea under open questions). **Decide:** also allow relative paths in MDX (`src="../../assets/…"`), so markdown and component use the same paths? Possible if a build plugin rewrites them, as it would for markdown images.
 
 **C2. Variants with imports.** An imported image has no filename the component can check, so give the variant explicitly:
 
@@ -200,8 +203,9 @@ Either a `caption` markdown string (same as the markdown title) or the component
 
 - `width` is the same as `|300` in markdown.
 - `height` is passed through. With Astro's `constrained` layout, giving both `width` and `height` crops the image to that shape (`object-fit: cover`, adjustable with Astro's `fit`/`position`). Rare, but it's what Astro does, so `BasicImage` doesn't fight it.
-- **Any prop `BasicImage` doesn't use itself is passed through** to the underlying Astro component: Astro's own props (`priority`, `quality`, `fit`, `position`, `layout`…) and plain HTML attributes (`data-*`, `loading`, `class`…), which Astro puts on the `<img>`.
-- **Decide** (see open questions): which of our defaults a passed prop overrides, what happens to `class`, and whether anything can target the `<figure>`.
+- **Any prop `BasicImage` doesn't use itself is passed through** to the image: Astro's own props (`priority`, `quality`, `fit`, `position`, `layout`…) and plain HTML attributes (`data-*`, `loading`…), which Astro puts on the `<img>`.
+- Passed props are spread **after** our defaults, so they win (`sizes`, `loading`, `formats`, `widths`…). `class` is merged with ours. With variants, passed props apply to both images.
+- Nothing is passed to the `<figure>`. `BasicImage` is a near drop-in for `Picture`/`Image`/`<img>` that happens to wrap its image in a figure.
 
 **C5. Bleed and frame.**
 
@@ -222,9 +226,11 @@ Either a `caption` markdown string (same as the markdown title) or the component
 <BasicImage src="/uploads/2020-07-02-hot-air-baloon.jpg" alt="…" width={1200} height={800} />
 ```
 
-- Anything in `public/` can't be measured or optimised by Astro, so it needs `width` and `height` (today there's a made-up 800×400 default, added in a 2025 CSS refactor to stop build errors, not for any deeper reason).
-- No theme variants for either.
-- **Decide:** how remote images are handled. Three options, set out under [Remote images](#remote-images) in the findings. Recommendation: download them at build time with the site's existing `mirrorImage`, the same as link previews and book covers.
+- **Remote URLs are hotlinked:** a plain `<img>` pointing at the remote host, not downloaded or optimised. This is what Astro itself does for hosts that aren't authorised.
+- **Public paths** (`/uploads/…`) are a plain `<img>` too. Astro never optimises `public/`.
+- `width`/`height` are optional for both and passed straight to the `<img>`. Without them the browser can't reserve space before the image loads, which is acceptable for something this rare. The made-up 800×400 default goes (it came in with a 2025 CSS refactor to stop build errors, not for any deeper reason).
+- Caption, frame, bleed and the lightbox work as for any other image. There are no theme variants for either.
+- This holds even for hosts in `image.remotePatterns` (currently `pbs.twimg.com`, for tweets), so authorising a host for a component never changes what a content image does.
 
 **C7. Final props.**
 
@@ -234,7 +240,7 @@ Either a `caption` markdown string (same as the markdown title) or the component
 | `alt` | Required. `""` for a decorative image. |
 | `caption` | Markdown allowed (or children, see C3). |
 | `width` | Maximum display width in CSS pixels. |
-| `height` | Passed through. Needed for public images; crops local ones (C4). |
+| `height` | Passed through. Optional for remote/public images; crops local ones (C4). |
 | `darkSrc`, `lightSrc` | Explicit variants for imported images. |
 | `bleed` | `left`, `right` or `full`. Articles only. |
 | `framed` | Frame round the image. |
@@ -324,15 +330,12 @@ Checked against [the images guide](https://docs.astro.build/en/guides/images/), 
 
 ### Remote images
 
-What "authorise" means: `image.remotePatterns` (or `image.domains`) lists hosts whose images Astro may download and process. `remotePatterns: [{ protocol: 'https' }]` authorises every HTTPS host. Astro then fetches each remote image at build time, optimises it like a local one and serves the copy from our domain. The Astro docs call the list "an extra layer of safety". The real risk is on-demand rendering, where the `/_image` endpoint could be made to fetch and transform arbitrary URLs. For a fully static site where I write every URL, authorising everything carries little risk. The usual practice, and every docs example, is to list the specific CDNs or CMS hosts you use. We already authorise `pbs.twimg.com` for tweets.
+How Astro treats remote images depends on whether the host is authorised in `image.domains`/`image.remotePatterns`:
 
-The options for images in my content:
+- **Authorised:** Astro downloads the image at build time, optimises it like a local one and serves its own copy from our domain. It can measure it (`inferSize`), but a dead or rate-limited image **fails the build** (`Failed to retrieve remote image dimensions`). `remotePatterns: [{ protocol: 'https' }]` would authorise every HTTPS host. The docs call the list "an extra layer of safety", which matters mostly for sites that render on request, where the `/_image` endpoint could be made to fetch arbitrary URLs. Their examples all list specific CDN or CMS hosts.
+- **Not authorised (the default):** `Image`/`Picture` render an `<img>` pointing at the remote URL, unoptimised. Width and height must be given by hand (`inferSize` is refused for unauthorised hosts).
 
-1. **Astro defaults (nothing authorised).** The image is hotlinked: an unoptimised `<img>` pointing at someone else's server. Astro can't measure it, so `width` and `height` must be typed by hand. If it disappears later, the post shows a broken image.
-2. **Authorise all HTTPS.** Optimised and measured automatically, and served from our domain. But a dead or rate-limited image **fails the build**: `Failed to retrieve remote image dimensions`.
-3. **Mirror it with `mirrorImage`** (`src/utils/mirrorImage.ts`). This is the site's own answer to exactly this question, already used for link-preview images and book covers. It downloads at build time, re-encodes to WebP, measures, caches in `node_modules/.astro/mirrored-images/` (persisted by CI) and serves from our domain. A failure falls back to no image instead of failing the build. Its header comment records why hotlinking was abandoned (404s, rate limits, changing URLs, third-party hits on every view) and why Astro's `Image` was deliberately avoided for remote images.
-
-Recommendation: **3**. It's the behaviour the site already settled on, and it keeps remote images working after the original disappears. Open detail: for an image I deliberately put in a post, should a failed first fetch fail the build (I'd want to know) rather than silently show nothing?
+`mirrorImage` (`src/utils/mirrorImage.ts`) is the site's own build-time download-and-cache for images it fetches itself (link previews, book covers). Its header comment records why hotlinking those was abandoned. Content images are a different case: I chose them, so hotlinking is what I'd expect (see decisions).
 
 ### Build caching and incremental builds
 
@@ -340,25 +343,63 @@ From `docs/developer/deployment.md`. As long as `BasicImage` still renders Astro
 
 One interaction to design for: **incremental builds reuse a page when its entry's content digest and the code it imports are unchanged.** If light/dark siblings are found by checking the disk at MDX compile time (Astro Editor's approach), adding `photo.dark.png` to an existing post changes neither, so the page keeps rendering without it until the post is edited or `--force` is used. The same applies in dev until the file is saved again. Resolving through `import.meta.glob` (as `BasicImage` does now for string paths) puts the asset folder in the component's dependencies, so a new file re-renders pages. Images stay cached either way, so the cost is re-rendering HTML.
 
+### Image vs Picture, formats and srcset
+
+**`Image`** renders one `<img>` in one format (WebP by default). With our `constrained` layout it gets a `srcset` of widths and a `sizes`:
+
+```html
+<img src="/_astro/shot.webp" srcset="/_astro/shot_640.webp 640w, /_astro/shot_828.webp 828w, /_astro/shot_1280.webp 1280w"
+     sizes="(min-width: 768px) 700px, 100vw" width="1280" height="800" loading="lazy" decoding="async" alt="…">
+```
+
+**`Picture`** renders a `<picture>` with one `<source type>` per entry in `formats`, each with its own width ladder, then an `<img>` in `fallbackFormat` with its own ladder. The browser takes the first `<source>` whose type it supports and ignores the rest. Astro's own docs example is `formats={['avif', 'webp']}` with the fallback left as the source format (PNG stays PNG, JPEG stays JPEG, GIF stays GIF).
+
+What we output today, for one 892px screenshot (`/writing/margin-annotations/`):
+
+```html
+<picture>
+  <source type="image/avif" srcset="…640w.avif, …750w.avif, …828w.avif, …892w.avif" sizes="(min-width: 768px) 700px, 100vw">
+  <source type="image/webp" srcset="…640w.webp, …750w.webp, …828w.webp, …892w.webp" sizes="…">
+  <source type="image/jpeg" srcset="…640w.jpg, …750w.jpg, …828w.jpg, …892w.jpg" sizes="…">
+  <img src="…892w.jpg" srcset="…the same four jpgs…" sizes="…" width="892" height="360" loading="lazy" decoding="async" alt="…">
+</picture>
+```
+
+- **The browser downloads exactly one file.** Each format having its own full ladder is correct: the browser picks format first, then width (from `sizes` × screen density). The number of generated files only costs build time and deploy size, never visitors.
+- **The widths** come from Astro's `image.breakpoints` (640, 750, 828, 1080, 1280, 1668, 2048, 2560 for local images), keeping only those smaller than the image plus the image's own width. Nine is what a large screenshot gets. That's standard.
+- **The `image/jpeg` `<source>` is redundant.** The `<img>` is already JPEG, and Astro de-duplicates the files.
+- **Web practice** (web.dev, MDN): put the most efficient formats first (AVIF, then WebP) and keep a universally readable `<img>` last, with `type` on each `<source>` so the browser skips the ones it can't use without downloading them. AVIF support is around 93–95%, WebP around 96–97%. In practice the final fallback is used by old browsers, email clients, feed readers and scrapers.
+- **History:** the AVIF/WebP/JPEG set has been in `BasicImage` since its first version (August 2025). The site never served WebP only.
+
 ## Open questions
 
 Besides the **Decide:** points in the proposed usage:
 
-1. **Passing props through (C4).** Proposal: anything `BasicImage` doesn't use goes to the Astro component, spread after our defaults so a passed value wins (`sizes`, `loading`, `formats`, `widths`, `layout`…). `class` is merged with ours, not replaced. With variants, passed props apply to both images. Nothing targets the `<figure>`: wrap it if that's ever needed. Does that match what you had in mind?
-2. **Output formats.** The current `avif + webp + jpg` set was never revisited, and `fallbackFormat="jpg"` was a size fix with side effects (GIFs, transparency, feeds). WebP has worked in every browser since 2020. Options:
-   - Keep `Picture` with `avif + webp`, falling back to `webp` instead of `jpg`.
-   - Switch to plain `Image` in `webp` only: one ladder per image instead of three, faster builds, transparency and GIF animation kept, and the GIF branch goes. Feed readers would get WebP, which modern ones handle.
+1. **Output formats.** Being discussed. Options:
+   - **A.** `Picture`, `avif` + `webp`, fallback in the source's own format. The textbook answer and Astro's own docs example, transparency kept everywhere. Costs a PNG fallback ladder, which is what pushed `dist/_astro` to 112MB last time.
+   - **B.** `Picture`, `avif` source with a `webp` `<img>` fallback. Two ladders, transparency kept. Drops only browsers without WebP, which are effectively gone. Feed readers get WebP.
+   - **C.** `Image`, `webp` only. One ladder, simplest, gives up AVIF's savings.
 
-   AVIF's extra saving over WebP is smallest on flat-colour screenshots, it's slow to encode, and it can soften small text. Worth comparing on two or three real screenshots before deciding.
-3. **Lightbox:** keep the current canvas script (fixing `src` → `currentSrc`) or move to `<dialog>` + invoker commands? Open every figure image, or only those shown smaller than their real size? Gets its own phase either way.
-4. **What does right-click → save give you?** It's whichever generated version the browser picked, at a screen-appropriate width, not the original file. Good enough, or should the lightbox give access to the largest version?
-5. **Relative paths in `<BasicImage src="../../assets/…">`** (C1): worth supporting so markdown and component paths match?
-6. **Adding a variant to an existing post** (see build caching above): does it need to just work, or is "touch the post, or build with `--force`" acceptable?
+   Needs measuring on real screenshots (file sizes, text sharpness, build size and time). Also check what happens to an animated GIF: Sharp can't write animated AVIF, so an AVIF source could freeze it on the first frame.
+2. **Lightbox:** keep the current canvas script (fixing `src` → `currentSrc`) or move to `<dialog>` + invoker commands? Open every figure image, or only those shown smaller than their real size? Gets its own phase either way.
+3. **What does right-click → save give you?** It's whichever generated version the browser picked, at a screen-appropriate width, not the original file. Good enough, or should the lightbox give access to the largest version?
+4. **Relative paths in `<BasicImage src="../../assets/…">`** (C1): worth supporting so markdown and component paths match?
+5. **Where variant lookup lives** (see the architecture idea below).
+
+### Architecture idea: a "dumb" BasicImage
+
+`BasicImage` knows nothing about `.light`/`.dark` files on disk. It renders what it's given: `src`, plus optional `darkSrc`/`lightSrc`, and decides only what shows in which theme. Finding variants belongs to whatever turns `![alt](image.png)` into a `BasicImage`, as a separate step:
+
+1. Markdown image → `BasicImage` props (path, alt, alt-text options, caption).
+2. Look for variant files beside the path → add `darkSrc`/`lightSrc`.
+3. Render `BasicImage` as normal.
+
+With the component written directly, variants are always explicit: `<BasicImage src={img} darkSrc={imgDark} />`. This needs imports or `/src/assets/…` strings, since a bare relative string can't be resolved from a component.
 
 ## Implementation questions (parked)
 
-- Mdast plugin (Astro Editor's approach: decide everything at parse time, inject imports, check siblings on disk) versus keeping the HAST remap and resolving inside the component. Relative paths in `<BasicImage>` point towards the mdast plugin. Incremental-build freshness points towards resolving in the component.
-- Alt-text option parsing (M6) belongs wherever the alt text is first seen: the existing HAST caption plugin, or a new mdast plugin.
+- Where steps 1–2 run. A Sätteri plugin can see the original path and the MDX file's location, but checking the disk at compile time misses variants added later (in dev, until the post is saved). A thin wrapper component that markdown images map to, resolving variants through `import.meta.glob`, keeps dev live. Relative markdown paths reach components as already-imported `ImageMetadata`, so the plugin may need to pass the original path along as a plain string.
+- Alt-text option parsing (M6) belongs wherever the alt text is first seen: the existing HAST caption plugin, a new mdast plugin, or the wrapper.
 - Whether `sizes` can be simplified (one rule per bleed) rather than dropped.
 - Typing the pass-through props against Astro's own `Picture`/`Image` prop types.
 - Tests for the alt-option parser and the variant rules. Styleguide and `docs/developer/content-authoring.md` updates. Migrating the existing direct `<BasicImage>` uses and the two styleguides.
