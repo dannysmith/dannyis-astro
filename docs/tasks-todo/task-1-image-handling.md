@@ -25,16 +25,16 @@ Changes that need no further decisions. They make the starting point smaller and
 
 Answer the open technical questions with small tests before building the bigger pieces. Work in `docs/tasks-todo/temporary/` and on a scratchpad page (`src/pages/scratchpad/`), or on a draft note where the markdown pipeline is needed. Record the results in the brief, then delete the scratch files.
 
-- [ ] **GIFs.** Run an animated GIF through `Picture` with the phase 1 formats. Does an AVIF source freeze it on the first frame? Does animated WebP work? Decide the GIF special case: the GIF itself, or animated WebP with a GIF fallback.
-- [ ] **AVIF on screenshots.** Compare AVIF and WebP at default quality on two or three real, text-heavy screenshots: file size and sharpness of small text. Set an AVIF `quality` if needed.
-- [ ] **Variant lookup.** Test the front-runner from the brief: a Sätteri mdast plugin that writes `import.meta.glob('./photo.{light,dark}.png', { eager: true, import: 'default' })` into the MDX. Check that:
+- [x] **GIFs.** Run an animated GIF through `Picture` with the phase 1 formats. Does an AVIF source freeze it on the first frame? Does animated WebP work? Decide the GIF special case: the GIF itself, or animated WebP with a GIF fallback.
+- [x] **AVIF on screenshots.** Compare AVIF and WebP at default quality on two or three real, text-heavy screenshots: file size and sharpness of small text. Set an AVIF `quality` if needed.
+- [x] **Variant lookup.** Test the front-runner from the brief: a Sätteri mdast plugin that writes `import.meta.glob('./photo.{light,dark}.png', { eager: true, import: 'default' })` into the MDX. Check that:
   - it compiles inside MDX ESM;
   - in `bun run dev`, adding a variant shows up on page refresh without a server restart;
   - in an incremental build, adding a variant re-renders that post only.
 
   If it fails, try the thin wrapper component next (option 3 in the brief).
-- [ ] **Sätteri details.** Check that alt text containing `|` reaches an mdast plugin untouched, and how a title can be parsed as inline markdown and emitted as JSX children. Find out what currently happens to linked images (`[![alt](img)](url)`) and inline images, and what would render them if the `img` → `BasicImage` remap went away.
-- [ ] **Decide the approach** for phases 3 and 4 and write it into the brief.
+- [x] **Sätteri details.** Check that alt text containing `|` reaches an mdast plugin untouched, and how a title can be parsed as inline markdown and emitted as JSX children. Find out what currently happens to linked images (`[![alt](img)](url)`) and inline images, and what would render them if the `img` → `BasicImage` remap went away.
+- [x] **Decide the approach** for phases 3 and 4 and write it into the brief.
 
 ## Phase 3: Light and dark variants in BasicImage
 
@@ -42,6 +42,8 @@ Answer the open technical questions with small tests before building the bigger 
 
 - [ ] Add `darkSrc` and `lightSrc` props. `src` is the image you wrote. `darkSrc` replaces it in dark mode, `lightSrc` in light mode. If both are given, `src` is never shown: warn at build time.
 - [ ] Render both images, and hide the inactive one with CSS on `:root[data-theme]`. Both lazy-loaded, so the hidden one isn't downloaded. Identical layout, so the swap doesn't shift anything. Alt text and caption shared.
+- [ ] **Caption as children**, rendered in the `<figcaption>`. Keep the `caption` string prop.
+- [ ] **GIFs through `Picture`** with `formats={['webp']}` and `fallbackFormat="gif"`, replacing the plain-`<img>` branch.
 - [ ] **Print** shows `src`.
 - [ ] **Feeds** (`src/utils/feed-html.ts`) show `src` once and drop the hidden copy.
 - [ ] **Pagefind, llms.txt** and anything else reading post content ignore the hidden copy.
@@ -49,13 +51,15 @@ Answer the open technical questions with small tests before building the bigger 
 
 ## Phase 4: Markdown images
 
-The markdown route: what `![alt|options](path "caption")` turns into. Built with whatever phase 2 settled on.
+The markdown route: what `![alt|options](path "caption")` turns into. See "Approach for phases 3 and 4" in the brief, and start from the prototype in `docs/tasks-todo/temporary/satteri-markdown-images.prototype.mjs`.
 
-- [ ] Lone markdown images in MDX become `BasicImage`.
+- [ ] **`satteri-markdown-images.mjs`**: in MDX, a paragraph containing only images becomes one `<BasicImage>` per image. Local paths are imported; remote and `public/` paths pass through as strings. Unit tests.
 - [ ] **Alt-text options** (M6 in the brief): a plain number for width, `framed`, `fullbleed`, `leftbleed`, `rightbleed`. Take options off the end of the alt while each is recognised (trimmed, case-insensitive), and remove them from the alt text. Unit tests for the parser, including alt text that naturally contains `|`.
-- [ ] **Captions with inline markdown**: links, bold, italic, inline code. Feeds keep the markdown too.
-- [ ] **Variant lookup:** `.light`/`.dark` siblings of exactly the filename written. A written path that's itself a `.light`/`.dark` file is shown as is. A written path that doesn't exist is an error. Tests for the rules.
-- [ ] Retire or slim down `satteri-image-caption.mjs` and `satteri-unwrap-images.mjs` if the new plugin replaces them. `Grid` galleries must still work.
+- [ ] **Captions with inline markdown**: the title parsed with `markdownToMdast` and passed as children. Feeds keep the markdown too.
+- [ ] **Variant lookup:** exact-path `import.meta.glob` expressions in the attributes for `.light`/`.dark` siblings of the filename written. A written path that's itself a `.light`/`.dark` file gets no lookup. A written path that doesn't exist is an error. Check what happens with glob characters (`[`, `{`, `*`) in a filename. Tests for the rules.
+- [ ] **Remove the `img` → `BasicImage` mapping** and retire `satteri-image-caption.mjs` and `satteri-unwrap-images.mjs`. `Grid` galleries must still work.
+- [ ] **Fix `generateSummary()`'s image stripping** so titles containing `)` and linked images don't leak into descriptions.
+- [ ] If Danny agrees (brief, "Approach" item 6): **drop `BasicImage`'s site-wide asset glob**. The plugin rewrites `src="/src/assets/…"` on hand-written `<BasicImage>` into an import, and `.astro` callers import their images.
 - [ ] Check that inline images, linked images and `Grid` galleries behave as the brief describes (M7, M8), without writing special-case code unless something is actually broken.
 
 ## Phase 5: Frame redesign
