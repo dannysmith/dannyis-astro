@@ -51,6 +51,7 @@ describe('localImagePath', () => {
     expect(localImagePath('../../assets/a.png')).toBe('../../assets/a.png')
     expect(localImagePath('./../assets/a.png')).toBe('../assets/a.png')
     expect(localImagePath('my%20photo.png')).toBe('./my photo.png')
+    expect(localImagePath('50%.png')).toBe('./50%.png')
   })
 
   it('maps /src/assets, /assets and @assets to the project root', () => {
@@ -145,7 +146,14 @@ describe('satteriMarkdownImages', () => {
       const code = compile('<BasicImage src="/assets/a.png" alt="A" framed />\n')
       expect(code).toContain('import __image0 from "/src/assets/a.png";')
       expect(code).toContain(
-        `_jsx(BasicImage, { src: __image0, alt: "A", framed: true, lightSrc: ${lookup('/src/assets/a.light.png')}, darkSrc: ${lookup('/src/assets/a.dark.png')} })`,
+        `_jsx(BasicImage, { lightSrc: ${lookup('/src/assets/a.light.png')}, darkSrc: ${lookup('/src/assets/a.dark.png')}, src: __image0, alt: "A", framed: true })`,
+      )
+    })
+
+    it('lets a spread override the variant lookups', () => {
+      const code = compile('<BasicImage src="./a.png" alt="A" {...props} />\n')
+      expect(code).toContain(
+        `Object.assign({ lightSrc: ${lookup('./a.light.png')}, darkSrc: ${lookup('./a.dark.png')}, src: __image0, alt: "A" }, props)`,
       )
     })
 

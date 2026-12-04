@@ -58,18 +58,21 @@
 
     // The full-size file in the format the browser chose for the page (e.g. the
     // AVIF). `currentSrc` is sized for the text column, so find the srcset that
-    // holds it and take its last candidate: Astro lists them smallest first, ending
-    // at the image's own width (or 2× an explicit `width`). Images without a
-    // srcset use their one file.
+    // holds it and take its largest candidate: for Astro images, the image's own
+    // width (or 2× an explicit `width`). Images without a srcset use their one file.
     function fullSizeSource(img: HTMLImageElement) {
-      const candidates = [...(img.closest('picture')?.querySelectorAll('source') ?? []), img]
-      for (const element of candidates) {
-        const urls = (element.getAttribute('srcset') ?? '')
+      const elements = [...(img.closest('picture')?.querySelectorAll('source') ?? []), img]
+      for (const element of elements) {
+        const candidates = (element.getAttribute('srcset') ?? '')
           .split(',')
-          .map(candidate => candidate.trim().split(/\s+/)[0])
-          .filter(Boolean)
-          .map(url => new URL(url, document.baseURI).href)
-        if (urls.includes(img.currentSrc)) return urls[urls.length - 1]
+          .filter(candidate => candidate.trim())
+          .map(candidate => {
+            const [url, descriptor = '1x'] = candidate.trim().split(/\s+/)
+            return { url: new URL(url, document.baseURI).href, size: parseFloat(descriptor) }
+          })
+        if (candidates.some(({ url }) => url === img.currentSrc)) {
+          return candidates.reduce((largest, c) => (c.size > largest.size ? c : largest)).url
+        }
       }
       return img.currentSrc || img.src
     }

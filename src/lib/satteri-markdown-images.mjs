@@ -93,10 +93,19 @@ export function parseAlt(text) {
  */
 export function localImagePath(url) {
   const path = url.replace(/^[@/]assets\//, '/src/assets/')
-  if (path.startsWith('/src/assets/')) return posix.normalize(decodeURI(path))
+  if (path.startsWith('/src/assets/')) return posix.normalize(decodePath(path))
   if (path.startsWith('/') || URL.canParse(path)) return undefined
-  const relative = posix.normalize(decodeURI(path))
+  const relative = posix.normalize(decodePath(path))
   return relative.startsWith('../') ? relative : `./${relative}`
+}
+
+/** `my%20photo.png` → `my photo.png`. A `%` that isn't an escape (`50%.png`) is kept. */
+function decodePath(path) {
+  try {
+    return decodeURI(path)
+  } catch {
+    return path
+  }
 }
 
 /** A JSX expression giving the `theme` variant of `path`, or `undefined` if there's no such file. */
@@ -176,13 +185,14 @@ export function satteriMarkdownImages() {
 
       const given = node.attributes.map(a => a.name)
       const src = node.attributes.find(a => a.type === 'mdxJsxAttribute' && a.name === 'src')
-      // Attributes can't be set in place, so the element is replaced.
+      // Attributes can't be set in place, so the element is replaced. The
+      // lookups go first, so a variant given in a spread (`{...props}`) wins.
       ctx.replaceNode(node, {
         type: node.type,
         name: node.name,
         attributes: [
-          ...node.attributes.map(a => (isPath(a) ? sourceAttribute(a.name, a.value) : a)),
           ...(typeof src?.value === 'string' ? variantAttributes(src.value, given) : []),
+          ...node.attributes.map(a => (isPath(a) ? sourceAttribute(a.name, a.value) : a)),
         ],
         children: node.children,
       })

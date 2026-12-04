@@ -125,9 +125,12 @@ export function stripMDXElements(content: string): string {
       .replace(/<!--[\s\S]*?-->/g, '')
 
       // Remove markdown images, including a quoted title that may contain `)`
-      // (must run BEFORE link regex, since ![alt](src) would otherwise match
-      // the link pattern and leave a stray '!' behind)
-      .replace(/!\[[^\]]*\]\(\s*(?:<[^>]*>|[^\s)]+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)\s*/g, '')
+      // or escaped quotes (must run BEFORE link regex, since ![alt](src) would
+      // otherwise match the link pattern and leave a stray '!' behind)
+      .replace(
+        /!\[[^\]]*\]\(\s*(?:<[^>]*>|[^\s)]+)(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))?\s*\)\s*/g,
+        '',
+      )
 
       // Remove the empty links that linked images leave behind
       .replace(/\[\s*\]\([^)]*\)/g, '')
