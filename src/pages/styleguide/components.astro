@@ -32,8 +32,8 @@ import { Content as MermaidContent } from './_snippets/mermaid.mdx'
 import { Image, Picture } from 'astro:assets'
 import { getCollection } from 'astro:content'
 import styleguideImage from '@assets/articles/styleguide-image.jpg'
-import calendarLight from '@assets/notes/2026-09-24-writing-calendar-light.png'
-import calendarDark from '@assets/notes/2026-09-24-writing-calendar-dark.png'
+import calendarLight from '@assets/notes/2026-09-24-writing-calendar.light.png'
+import calendarDark from '@assets/notes/2026-09-24-writing-calendar.dark.png'
 
 const toc = [
   { id: 'intro-paragraph', label: 'IntroParagraph' },
@@ -1558,7 +1558,7 @@ Provide a title to skip the fetch or override it:
     </p>
     <Code
       lang="mdx"
-      code={"import calendar from '@assets/notes/2026-09-24-writing-calendar-light.png'\nimport calendarDark from '@assets/notes/2026-09-24-writing-calendar-dark.png'\n\n<BasicImage src={calendar} darkSrc={calendarDark} alt=\"…\" framed>\n  The writing calendar, in the <em>current</em> theme\n</BasicImage>"}
+      code={"import calendar from '@assets/notes/2026-09-24-writing-calendar.light.png'\nimport calendarDark from '@assets/notes/2026-09-24-writing-calendar.dark.png'\n\n<BasicImage src={calendar} darkSrc={calendarDark} alt=\"…\" framed>\n  The writing calendar, in the <em>current</em> theme\n</BasicImage>"}
     />
     <ResizableContainer>
       <BasicImage

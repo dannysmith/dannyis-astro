@@ -42,27 +42,15 @@ So I (mostly) vibe-coded a little iOS app specifically for this...
 
 The app ships with a [Share Sheet](https://developer.apple.com/design/human-interface-guidelines/activity-views) extension which lets me save a new draft note from pretty much any app. If there's a URL or title available they'll be passed to the app along with any notes I type into the share sheet. The notes field will be pre-populated with any selected text.
 
-<BasicImage
-  src="/src/assets/articles/2026-06-30-ios-notes-sharesheet.png"
-  alt="The Share Sheet extension with a notes field and source URL"
-  width={300}
-/>
+![The Share Sheet extension with a notes field and source URL|framed|300](../../assets/articles/2026-06-30-ios-notes-sharesheet.png)
 
 Opening this note in the actual app looks like this. The *title*, *sourceURL* and *body* fields have been properly populated and a suitable filename has been generated. We can also see a link preview for the source URL.
 
-<BasicImage
-  src="/src/assets/articles/2026-06-30-ios-notes-new-note-from-sharesheet.png"
-  alt="A new note in the app with title, sourceURL and body populated, showing a link preview"
-  width={300}
-/>
+![A new note in the app with title, sourceURL and body populated, showing a link preview|framed|300](../../assets/articles/2026-06-30-ios-notes-new-note-from-sharesheet.png)
 
 The body field supports simple markdown formatting and can be expanded for easier writing.
 
-<BasicImage
-  src="/src/assets/articles/2026-06-30-ios-notes-4.png"
-  alt="The expanded body field with markdown formatting"
-  width={300}
-/>
+![The expanded body field with markdown formatting|framed|300](../../assets/articles/2026-06-30-ios-notes-4.png)
 
 All new notes are created as **Local Drafts** and stored as Swift data on the device. These can be created, edited and deleted in the app.
 
@@ -70,21 +58,13 @@ All new notes are created as **Local Drafts** and stored as Swift data on the de
 
 When the app loads, it fetches all my notes via the GitHub API, parses the relevant frontmatter and stores them in the app. **Published** notes get a green label while **unpublished** drafts get an orange one.
 
-<BasicImage
-  src="/src/assets/articles/2026-06-30-ios-notes-app-1.png"
-  alt="The notes list with green labels for published notes and orange for drafts"
-  width={300}
-/>
+![The notes list with green labels for published notes and orange for drafts|framed|300](../../assets/articles/2026-06-30-ios-notes-app-1.png)
 
 When I'm done with a local draft I have two options: I can push it to GitHub as a draft or publish it immediately. In both cases the app uses the GitHub API to make a new commit adding the new note to the repo – *publish* just removes `draft: true` from the frontmatter.
 
 I originally planned to leave it at this but I can easily imagine pushing a new note and then spotting an error in it, so it's also possible to edit and delete notes. Published notes can be "unpublished", which makes a new commit adding `draft: true` and unpublished drafts can be published by doing the reverse. Notes can also be permanently deleted via the app, but I can't see myself doing that very often.
 
-<BasicImage
-  src="/src/assets/articles/2026-06-30-ios-notes-3.png"
-  alt="Options to push, publish, edit or delete a note"
-  width={300}
-/>
+![Options to push, publish, edit or delete a note|framed|300](../../assets/articles/2026-06-30-ios-notes-3.png)
 
 Any note which exists on GitHub and is later edited in the app is marked as having *local changes* and I have the option to either update the note on GitHub with those changes or overwrite the local data with whatever is on GitHub. There's also a tiny bit of cleverness to deal with notes which have been updated on GitHub and ensure the local data is updated on sync.
 

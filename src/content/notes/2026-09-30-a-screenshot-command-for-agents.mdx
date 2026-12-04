@@ -3,20 +3,13 @@ title: A screenshot command for my agents
 pubDate: 2026-09-30
 ---
 
-import shootHomepage from '@assets/notes/2026-09-30-shoot-homepage.png'
-
 When I'm doing visual work on this site with an AI agent, **the agent needs to see what it's built**. Browser automation tools are fine for poking around a page, but they're slow and only show one viewport at a time.
 
 So I've added a `bun run shoot` command which takes full-page screenshots of any page on the site at a spread of widths, in light and dark mode. It dumps these into a temporary directory inside the project so I can look at them as well as the agent. It's obviously mentioned in `AGENTS.md` too.
 
 Here's what it gives you for my homepage:
 
-<BasicImage
-  src={shootHomepage}
-  alt="Fourteen full-page screenshots of the danny.is homepage laid out side by side at the same scale: a light-mode row above a dark-mode row, each going from a narrow 375px phone layout up to a wide 2560px desktop layout"
-  caption="bun run shoot / — seven widths in light and dark"
-  framed
-/>
+![Fourteen full-page screenshots of the danny.is homepage laid out side by side at the same scale: a light-mode row above a dark-mode row, each going from a narrow 375px phone layout up to a wide 2560px desktop layout|framed](../../assets/notes/2026-09-30-shoot-homepage.png 'bun run shoot / — seven widths in light and dark')
 
 ## Usage
 
