@@ -388,6 +388,19 @@ What we output today, for one 892px screenshot (`/writing/margin-annotations/`):
 - **Print is only checked in Chromium.** The print rule displays `src` even if it was hidden, and it then loads. Whether every browser fetches a lazy image that only appears for print is untested.
 - **Feeds** drop the image marked `data-theme-alternate`, so they get `src`, or `lightSrc` when both variants are given. `data-pagefind-ignore` keeps the alternate out of search. The `.md` routes and `llms.txt` work from the MDX source, so a hidden copy never reaches them.
 
+### Learned in phase 4
+
+- **Built as planned**, in `src/lib/satteri-markdown-images.mjs`. The `img` → `BasicImage` mapping, `satteri-image-caption.mjs`, `satteri-unwrap-images.mjs` and `BasicImage`'s asset glob are gone, and so is the feed's handling of a `caption` attribute, which nothing produces any more.
+- **Hand-written `<BasicImage>` in MDX** with a `/src/assets/…`, `/assets/…` or relative path string gets an import and the same `.light`/`.dark` lookup as a markdown image. Relative paths came for free, which answers open question 4. Imported images still take explicit `darkSrc`/`lightSrc`.
+- **Sätteri can't set `attributes` on a JSX element in place**, so the plugin replaces the element and keeps its children.
+- **Glob characters in filenames.** Vite escapes the directory part of a glob but not the pattern, so the plugin escapes `()[]{}*?|!+@` in the lookup and keeps the real path as the key. Checked in dev with `cal (1).png` and `cal (1).dark.png`.
+- **Dev:** adding or removing a variant shows on refresh, and a missing written path is a 500 (`ImageNotFound`).
+- **Incremental build:** adding a new, unused image to `src/assets/articles` re-rendered nothing beyond what every build re-renders anyway. (A byte-identical copy of an existing image did re-render the posts using that image, because Astro deduplicates identical files.) What re-renders on every build is unrelated: listing pages, all OG images, the `Page.astro` pages and a couple of notes. `Page.astro` still globs all of `src/assets` for its `heroImage`, which affects only the ten or so routed `.mdx` pages.
+- **Captions get smart quotes** now, like the rest of the post, since they're parsed with the post's markdown features.
+- **Inline images keep any `|` options in their alt text**, since only lone images are parsed. Nobody writes options on an inline image, so this is left alone.
+- **Linked and inline images** render through Astro's `<Image>` as a plain WebP `<img>`, valid HTML, and the lightbox already skips images inside links. There are none in content today.
+- `generateSummary()` now strips image titles containing `)` and the empty link a linked image leaves.
+
 ### Learned in phase 2 (experiments)
 
 **GIFs.** Run through `Picture`, an animated GIF's AVIF comes out as one still frame (Sharp can't write animated AVIF), so with AVIF first every modern browser would show it frozen. The WebP keeps every frame and loops (Astro sets `loop: 0` for GIF input), and the GIF fallback stays animated. On a 20-frame test GIF: GIF 156KB, animated WebP 104KB.
@@ -454,7 +467,7 @@ Besides the **Decide:** points in the proposed usage:
 1. ~~**GIFs and AVIF text quality.**~~ Answered in phase 2: see above.
 2. **Lightbox:** keep the current canvas script (fixing `src` → `currentSrc`) or move to `<dialog>` + invoker commands? Open every figure image, or only those shown smaller than their real size? Gets its own phase either way.
 3. **What does right-click → save give you?** It's whichever generated version the browser picked, at a screen-appropriate width, not the original file. Good enough, or should the lightbox give access to the largest version?
-4. **Relative paths in `<BasicImage src="../../assets/…">`** (C1): worth supporting so markdown and component paths match?
+4. ~~**Relative paths in `<BasicImage src="../../assets/…">`** (C1): worth supporting so markdown and component paths match?~~ Supported in phase 4, since the plugin handles them like markdown paths.
 5. ~~**Where variant lookup lives.**~~ Answered in phase 2: a Sätteri plugin writing exact-path globs (option 2 below).
 
 ### Architecture idea: a "dumb" BasicImage

@@ -236,6 +236,7 @@ MDAST plugins run first (array order), then MDAST→HAST conversion, then HAST p
 - `satteriReadingTime` - Injects `minutesRead` into frontmatter (registered first so it measures the document before ESM injection)
 - `satteriFootnoteDetector` - Flags whether content contains footnotes (`hasFootnotes`)
 - `satteriMdxImports` - Injects the `@components/mdx` barrel import into every `.mdx` file (replaces the old `astro-auto-import` integration) AND auto-applies `MDX_COMPONENT_REMAPPING` to routed MDX pages using `Page.astro`
+- `satteriMarkdownImages` - In `.mdx`, turns each paragraph of only images into one `<BasicImage>` per image: local paths become imports, `|` options at the end of the alt become props, the title becomes caption children (parsed as inline markdown), and `.light`/`.dark` files beside the image are found with exact-path `import.meta.glob` expressions written into `lightSrc`/`darkSrc`. Also turns local path strings on hand-written `<BasicImage>` into imports. Inline and linked images are left to Astro's own `<Image>`
 - `satteriMarkdownPreview` - Transforms ` ```md preview ` blocks into a `MarkdownBlock` component. The block renders its markdown with a separate, standalone Sätteri call (only `satteriExternalLinks` and `satteriListDensity`, footnotes off), and shows any frontmatter in a panel above the body (`src/lib/markdown-block/frontmatter.ts`)
 - `satteriTreeBlock` - Transforms ` ```tree ` blocks into a `FileTree` component
 
@@ -243,8 +244,6 @@ MDAST plugins run first (array order), then MDAST→HAST conversion, then HAST p
 
 - `satteriHeadingIdsPlugin` (from `@astrojs/markdown-satteri`, registered as a factory) - Adds IDs to headings early so the autolink plugin can read them; the built-in trailing run respects them
 - `satteriAutolinkHeadings` - Appends an empty anchor to each heading (the `#` glyph is CSS-generated so TOC text stays clean)
-- `satteriUnwrapImages` - Strips the wrapping `<p>` from any paragraph whose only content is images, so the `img → BasicImage` remapping produces clean, directly-nested `<figure>`s. Without it, a block `<figure>` inside a `<p>` is hoisted out by the HTML parser, leaving empty `<p>` siblings
-- `satteriImageCaption` - Moves a markdown image's title text onto a `caption` prop (rendered as `<figcaption>` by `BasicImage`)
 - `satteriExternalLinks` - Adds `target="_blank" rel="noopener noreferrer"` to external links (SmartLink semantics: absolute http(s) URL whose host isn't danny.is or a subdomain)
 - `satteriListDensity` - Adds `long-list-items` class to lists with paragraph-like items
 - `satteriMermaid` - Renders ` ```mermaid ` fences to inline SVG at **build time** (zero client JS) via `mermaid-isomorphic`. Theme-aware: sentinel colors from `src/config/mermaid.js` are rewritten to `--mermaid-*` variables defined in `src/styles/_mermaid.css` (see comments in those files for how and why). It also saves each diagram as an image **for RSS feeds only**, because readers strip inline SVG. The image is a 2x screenshot from the same render in the light colours, on white, saved as WebP in `node_modules/.astro/feed-images/` and served at `/feed-images/`. The site never uses these images; `cleanFeedHtml` swaps each diagram's SVG for its image

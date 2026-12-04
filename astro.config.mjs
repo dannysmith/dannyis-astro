@@ -8,8 +8,7 @@ import { satteriReadingTime } from './src/lib/satteri-reading-time.mjs'
 import { satteriFootnoteDetector } from './src/lib/satteri-footnote-detector.mjs'
 import { satteriMarkdownPreview } from './src/lib/satteri-markdown-preview.mjs'
 import { satteriTreeBlock } from './src/lib/satteri-tree-block.mjs'
-import { satteriImageCaption } from './src/lib/satteri-image-caption.mjs'
-import { satteriUnwrapImages } from './src/lib/satteri-unwrap-images.mjs'
+import { satteriMarkdownImages } from './src/lib/satteri-markdown-images.mjs'
 import { satteriAutolinkHeadings } from './src/lib/satteri-autolink-headings.mjs'
 import { satteriExternalLinks } from './src/lib/satteri-external-links.mjs'
 import { satteriListDensity } from './src/lib/satteri-list-density.mjs'
@@ -129,6 +128,7 @@ export default defineConfig({
         satteriReadingTime(),
         satteriFootnoteDetector(),
         satteriMdxImports({ componentNames: mdxComponentNames }),
+        satteriMarkdownImages(),
         satteriMarkdownPreview(),
         satteriTreeBlock(),
       ],
@@ -141,8 +141,6 @@ export default defineConfig({
         // shared instance would leak slug dedup across documents.
         () => satteriHeadingIdsPlugin(),
         satteriAutolinkHeadings(),
-        satteriUnwrapImages(),
-        satteriImageCaption(),
         satteriExternalLinks(),
         satteriListDensity(),
         satteriMermaid({

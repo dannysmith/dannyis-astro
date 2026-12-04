@@ -49,9 +49,9 @@ const { columns = 2, rows = 1, gap = 'var(--space-s)', bleed } = Astro.props
     margin-block-start: 0;
   }
 
-  /* Let BasicImage figures fill their cell rather than centring. Relies on the
-     unwrap-images plugin having stripped the wrapping <p> so figures are direct
-     children here. */
+  /* Let BasicImage figures fill their cell rather than centring. Markdown
+     images in a Grid become BasicImage figures directly, with no wrapping <p>
+     (src/lib/satteri-markdown-images.mjs). */
   .grid-wrapper > :global(.figure) {
     margin-inline: 0;
   }
