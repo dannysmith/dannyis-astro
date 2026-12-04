@@ -66,6 +66,8 @@ The markdown route: what `![alt|options](path "caption")` turns into. See "Appro
 
 Design the new frame together: around the image only, different in light and dark mode. Experiment on the styleguide first.
 
+- [x] Frame around the image only: a `--color-border` hairline, a mat of `--color-text` at 6% (light) or 10% (dark) alpha, and a hairline around the image, with concentric corners. Bled edges lose their border and corners. Checked on callouts, secondary, code and accent backgrounds, and in a grid.
+
 ## Phase 6: Lightbox
 
 Decide between improving the current canvas script and a no-JavaScript `<dialog>` opened with invoker commands (see the brief), then build it. It must show the variant for the current theme, and let a linked image's link win.
