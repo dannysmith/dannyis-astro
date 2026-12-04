@@ -119,7 +119,7 @@ Icons: Use `emoji` for text emoji or `icon` for heroicons (e.g., `icon="heroicon
 ```
 
 - **Caption:** the title (the quoted text after the path). It can hold inline markdown: links, emphasis, code.
-- **Display options** go at the end of the alt text after `|`, in any order: a number (maximum width in CSS pixels), `framed`, and `fullbleed`, `leftbleed` or `rightbleed` (articles only). They're removed from the alt text. Only the end of the alt is read, so `Before | after` stays as it is.
+- **Display options** go at the end of the alt text after `|`, in any order: a number (maximum width in CSS pixels), `framed` (a translucent mat with hairline edges around the image, not the caption, useful for screenshots whose edges blend into the page), and `fullbleed`, `leftbleed` or `rightbleed` (articles only). They're removed from the alt text. Only the end of the alt is read, so `Before | after` stays as it is.
 - **Light and dark versions:** put a file named `photo.dark.jpg` beside `photo.jpg` and it replaces it in dark mode. For a dark original, add `photo.light.jpg` instead. The markdown doesn't change, and print and feeds get the file you wrote. Writing a `.light`/`.dark` path shows exactly that file in both themes.
 - Remote URLs and files in `public/` (`/uploads/…`) are hotlinked as they are.
 - An image inside a line of text or inside a link stays a plain optimised `<img>`, with no figure or caption. A linked image follows its link rather than opening the lightbox.

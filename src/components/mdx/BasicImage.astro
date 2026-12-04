@@ -129,10 +129,6 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
     border-radius: var(--radius-xs);
     overflow: hidden;
 
-    .framed & {
-      border: var(--border-width-hairline) solid var(--color-accent);
-    }
-
     .bleed-left & {
       border-start-start-radius: 0;
       border-end-start-radius: 0;
@@ -145,6 +141,45 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
 
     .bleed-full & {
       border-radius: 0;
+    }
+  }
+
+  /* A frame is a translucent mat between two hairlines, so it tints whatever
+     surface the figure sits on. The outer radius is the image's plus the mat,
+     so the corners stay concentric. */
+  .framed {
+    --frame-mat: light-dark(
+      oklch(from var(--color-text) l c h / 0.06),
+      oklch(from var(--color-text) l c h / 0.1)
+    );
+    --frame-padding: var(--space-2xs);
+    --frame-radius: var(--radius-sm);
+
+    .image-wrapper {
+      padding: var(--frame-padding);
+      background: var(--frame-mat);
+      border: var(--border-width-hairline) solid var(--color-border);
+      border-radius: calc(var(--frame-radius) + var(--frame-padding));
+    }
+
+    .image-wrapper :global(img) {
+      border-radius: var(--frame-radius);
+      box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border);
+    }
+
+    /* Bled edges run off the page, so they lose their corners and border */
+    &.bleed-left .image-wrapper,
+    &.bleed-full .image-wrapper {
+      border-inline-start: 0;
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    &.bleed-right .image-wrapper,
+    &.bleed-full .image-wrapper {
+      border-inline-end: 0;
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
     }
   }
 
