@@ -6,8 +6,8 @@
  *
  * - Imported images render through Picture as AVIF and WebP sources with a
  *   JPEG <img> fallback. GIFs get animated WebP with the GIF as the fallback,
- *   since AVIF would freeze them. In MDX, a `/src/assets/…`, `/assets/…` or
- *   relative path string is turned into an import at build time.
+ *   since AVIF would freeze them. In MDX, a `/src/assets/…`, `/assets/…`,
+ *   `@assets/…` or relative path string is turned into an import at build time.
  * - Any other string (remote URLs and files in `public/`, e.g. `/uploads/…`)
  *   is hotlinked as a plain <img>.
  * - `darkSrc` / `lightSrc` swap in a different image for that theme. Both
@@ -45,24 +45,27 @@ type Props = OmitEach<ComponentProps<typeof Picture>, 'src' | 'alt'> & {
 
 const { src, darkSrc, lightSrc, alt, caption, bleed, framed = false, ...imageProps } = Astro.props
 
-const name = (source: Source) => (typeof source === 'string' ? source : source.src)
+// Only MDX turns these strings into imports. Anywhere else Vite serves them in
+// dev, but they don't exist in the build.
+if (typeof src === 'string' && src.startsWith('/src/')) {
+  throw new Error(`BasicImage: import ${src} rather than passing its path.`)
+}
 
 if (darkSrc && lightSrc) {
   console.warn(
-    `BasicImage: ${name(src)} has both a light and a dark variant, so it is never shown itself.`,
+    `BasicImage: ${typeof src === 'string' ? src : src.src} has both a light and a dark variant, so it is never shown itself.`,
   )
 }
 
-// What shows in each theme. With variants, the one that isn't `src` (or the
-// dark one, when both are variants) is the alternate: print and feeds drop it.
-const light = lightSrc ?? src
-const dark = darkSrc ?? (lightSrc ? src : undefined)
-const variants = dark
-  ? [
-      { theme: 'light', source: light, alternate: light !== src && dark === src },
-      { theme: 'dark', source: dark, alternate: dark !== src },
-    ]
-  : [{ theme: undefined, source: src, alternate: false }]
+// What shows in each theme. The dark image is the alternate whenever there is
+// a `darkSrc`, otherwise the light one: print and feeds drop it.
+const variants =
+  darkSrc || lightSrc
+    ? [
+        { theme: 'light', source: lightSrc ?? src, alternate: !darkSrc },
+        { theme: 'dark', source: darkSrc ?? src, alternate: Boolean(darkSrc) },
+      ]
+    : [{ theme: undefined, source: src, alternate: false }]
 
 // Match the rendered width so browsers pick a sensibly sized file. The text
 // column caps at --measure-standard (70ch ≈ 700px); bleeds span wider. With an
@@ -91,7 +94,8 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
           'data-pagefind-ignore': alternate || undefined,
         } as const
         if (typeof source === 'string') {
-          return <img src={source} {...attributes} {...imageProps} />
+          // One spread: Astro adds its scoping class once per spread
+          return <img src={source} {...{ ...attributes, ...imageProps }} />
         }
         const isGif = source.format === 'gif'
         return (
@@ -128,20 +132,38 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
     vertical-align: top; /* Removes the baseline gap under the image */
     border-radius: var(--radius-xs);
     overflow: hidden;
+  }
 
-    .bleed-left & {
+  /* Bleeds only happen in the article layout (Article.astro), so these rules
+     only apply there. Bled edges run off the page, so they lose their corners
+     (and a frame's border), and captions follow the bleed. */
+  :global(.longform-prose) > .bleed-left {
+    .image-wrapper {
+      border-inline-start: 0;
       border-start-start-radius: 0;
       border-end-start-radius: 0;
     }
 
-    .bleed-right & {
+    figcaption {
+      text-align: start;
+    }
+  }
+
+  :global(.longform-prose) > .bleed-right {
+    .image-wrapper {
+      border-inline-end: 0;
       border-start-end-radius: 0;
       border-end-end-radius: 0;
     }
 
-    .bleed-full & {
-      border-radius: 0;
+    figcaption {
+      text-align: end;
     }
+  }
+
+  :global(.longform-prose) > .bleed-full .image-wrapper {
+    border-inline: 0;
+    border-radius: 0;
   }
 
   /* A frame is a translucent mat between two hairlines, so it tints whatever
@@ -166,30 +188,6 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
       border-radius: var(--frame-radius);
       box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border);
     }
-
-    /* Bled edges run off the page, so they lose their corners and border */
-    &.bleed-left .image-wrapper,
-    &.bleed-full .image-wrapper {
-      border-inline-start: 0;
-      border-start-start-radius: 0;
-      border-end-start-radius: 0;
-    }
-
-    &.bleed-right .image-wrapper,
-    &.bleed-full .image-wrapper {
-      border-inline-end: 0;
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
-    }
-  }
-
-  /* Captions follow the bleed: a left bleed's caption sits at the left, and so on */
-  .bleed-left figcaption {
-    text-align: start;
-  }
-
-  .bleed-right figcaption {
-    text-align: end;
   }
 
   /* Theme variants: hide the image for the theme that isn't active. The theme

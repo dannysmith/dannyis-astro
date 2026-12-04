@@ -53,9 +53,10 @@ describe('localImagePath', () => {
     expect(localImagePath('my%20photo.png')).toBe('./my photo.png')
   })
 
-  it('maps /src/assets and /assets to the project root', () => {
+  it('maps /src/assets, /assets and @assets to the project root', () => {
     expect(localImagePath('/src/assets/notes/a.png')).toBe('/src/assets/notes/a.png')
     expect(localImagePath('/assets/notes/a.png')).toBe('/src/assets/notes/a.png')
+    expect(localImagePath('@assets/notes/a.png')).toBe('/src/assets/notes/a.png')
   })
 
   it('leaves remote URLs and public files to be hotlinked', () => {

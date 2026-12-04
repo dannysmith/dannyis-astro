@@ -69,7 +69,7 @@
           .map(candidate => candidate.trim().split(/\s+/)[0])
           .filter(Boolean)
           .map(url => new URL(url, document.baseURI).href)
-        if (urls.includes(img.currentSrc)) return urls.at(-1)
+        if (urls.includes(img.currentSrc)) return urls[urls.length - 1]
       }
       return img.currentSrc || img.src
     }
@@ -78,7 +78,7 @@
       lightbox.classList.add('is-open')
 
       const image = new Image()
-      image.src = fullSizeSource(clickedImg) ?? clickedImg.src
+      image.src = fullSizeSource(clickedImg)
       image.onload = function () {
         lightboxCanvas.width = image.width
         lightboxCanvas.height = image.height

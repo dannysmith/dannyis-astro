@@ -18,7 +18,7 @@
  *    or `lightSrc` is swapped for an import, so `src="/src/assets/…"` works
  *    without BasicImage having to find the file itself.
  *
- * Local paths (relative, `/src/assets/…` or `/assets/…`) are imported, so a
+ * Local paths (relative, `/src/assets/…`, `/assets/…` or `@assets/…`) are imported, so a
  * path that doesn't exist fails the build. Remote URLs and other root paths
  * (files in `public/`) stay strings, which BasicImage hotlinks.
  *
@@ -92,7 +92,7 @@ export function parseAlt(text) {
  * @returns {string | undefined}
  */
 export function localImagePath(url) {
-  const path = url.startsWith('/assets/') ? `/src${url}` : url
+  const path = url.replace(/^[@/]assets\//, '/src/assets/')
   if (path.startsWith('/src/assets/')) return posix.normalize(decodeURI(path))
   if (path.startsWith('/') || URL.canParse(path)) return undefined
   const relative = posix.normalize(decodeURI(path))

@@ -126,7 +126,7 @@ Icons: Use `emoji` for text emoji or `icon` for heroicons (e.g., `icon="heroicon
 
 In `.md` files none of this applies: the title stays an HTML `title` attribute.
 
-**BasicImage** - The component behind markdown images, for things markdown doesn't cover (`bleed`, `height`, Astro props like `priority`):
+**BasicImage** - The component behind markdown images, for things markdown doesn't cover (`height`, imported images, Astro props like `priority`) and for `.astro` files:
 
 ```mdx
 <BasicImage src="/src/assets/articles/photo.jpg" alt="Full width" bleed="full" />
@@ -140,7 +140,7 @@ import photoDark from '@assets/articles/photo-dark.jpg'
 <BasicImage src={photo} darkSrc={photoDark} alt="Descriptive alt text" caption="A caption" />
 ```
 
-`alt` is required (use `""` for decorative images). The caption is the `caption` prop or the children; put any credit or source in it. A `/src/assets/…`, `/assets/…` or relative path string is turned into an import at build time and picks up `.light`/`.dark` files like a markdown image; an imported image takes explicit `darkSrc`/`lightSrc`. In `.astro` files, import the image. Other props (`width`, `loading`, `class`…) pass through to the image.
+`alt` is required (use `""` for decorative images). The caption is the `caption` prop or the children; put any credit or source in it. A `/src/assets/…`, `/assets/…`, `@assets/…` or relative path string is turned into an import at build time and picks up `.light`/`.dark` files like a markdown image; an imported image takes explicit `darkSrc`/`lightSrc`. In `.astro` files, import the image. Other props (`width`, `loading`, `class`…) pass through to the image.
 
 **Image galleries** - Wrap two or more markdown images in a `<Grid>` for a side-by-side gallery. Captions and the lightbox still work, and the images flow into the grid's columns. `bleed="left" | "right" | "full"` breaks the grid out of the article column:
 
@@ -196,7 +196,7 @@ TypeScript will show available props. See `src/components/mdx/index.ts` for comp
 
 ### Using Images
 
-Use the `BasicImage` component (shown under [MDX Components](#mdx-components) above) — import the asset at the top of the file, then `<BasicImage src={photo} alt="…" />`. It handles format optimisation and responsive `srcset`; add `bleed="full"` to extend an image to the full viewport width. Always provide descriptive alt text.
+Use a markdown image with a relative path, or `BasicImage` when markdown isn't enough. Both are described under [MDX Components](#mdx-components) above, with captions, display options and light/dark versions. Always provide descriptive alt text.
 
 ### Cover Images
 

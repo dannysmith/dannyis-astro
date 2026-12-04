@@ -119,9 +119,9 @@ This section shows different image layouts and treatments.
 
 <BasicImage src={image1} alt="Example image" height="200" width="500" />
 
-### A normal image with a border
+### A framed image
 
-<BasicImage src={image1} alt="Example image" framed="true" />
+<BasicImage src={image1} alt="Example image" framed />
 
 ### An image at left-bleed
 
@@ -177,6 +177,18 @@ A markdown image with display options after `|` in the alt text, and a caption w
 ![Wooden deck with striped columns and glass panels|framed|300](../../assets/articles/styleguide-image.jpg 'A *framed* image at 300px, from [Unsplash](https://unsplash.com)')
 
 ![Wooden deck with striped columns and glass panels|rightbleed](../../assets/articles/styleguide-image.jpg 'Right bleed, set in the alt text')
+
+A `.dark` file next to the image swaps in for dark mode, with nothing extra in the markdown (`styleguide-theme.png` and `styleguide-theme.dark.png`):
+
+![A circle beside the word Light or Dark, matching the theme|framed](../../assets/articles/styleguide-theme.png 'Switch the theme to see the other file')
+
+Writing the `.dark` file's own path shows that file in both themes:
+
+![A circle beside the word Dark|framed](../../assets/articles/styleguide-theme.dark.png 'Always the dark file')
+
+A file in `public/` (or a remote URL) is hotlinked as a plain image, with the same caption and options:
+
+![Danny's avatar|200](/avatar.jpg 'Hotlinked from public/ at 200px')
 
 A linked image follows its link instead of opening the lightbox:
 

@@ -121,7 +121,7 @@ The endpoints only choose entries (via `filterContentForListing`) and the channe
 - **`src/utils/feed-html.ts` — `cleanFeedHtml(html, link)`** makes the rendered HTML hold up in feed readers. Readers have none of the site's CSS or JS, sanitise heavily (dropping `script`/`style`, stripping `class`/`style`, removing `div`/`span`/`svg`/`input` tags, hiding or deleting `hidden` content), and RSS has no base URL. This pass:
   - makes URLs absolute and collapses `<picture>`/`srcset` to one `<img>`: the largest `srcset` candidate up to 1400px wide, not Astro's full-size original
   - turns Expressive Code, `md preview` and `tree` blocks into plain `<pre><code>` blocks
-  - turns markdown image captions into `<figcaption>`s
+  - removes the hidden copy of a `BasicImage` with light and dark variants (`data-theme-alternate`), so readers get the image as written
   - swaps Mermaid diagrams for their RSS-only image (see `satteriMermaid` under [Markdown Plugins Configuration](#markdown-plugins-configuration)), and interactive islands for a link to the post
   - removes scripts, buttons, icon SVGs and screen-reader-only text
   - uses `fn:N` / `fnref:N` footnote ids, which readers with footnote popovers look for

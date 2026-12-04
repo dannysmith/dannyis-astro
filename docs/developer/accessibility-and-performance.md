@@ -18,4 +18,4 @@ The baseline is **WCAG 2.1 AA** and full keyboard operability for every interact
 - Site-wide behaviour (e.g. the theme toggle) uses small inline `<script>` tags.
 - One-off interactive React demos are confined to `src/components/demos/` with `client:*` directives — see [component-patterns.md § Demo Components](./component-patterns.md#demo-components).
 
-**Images** use the `BasicImage` component with a top-level asset import, which routes through Astro's image pipeline (optimisation, dimensions, responsive `srcset`). Always give descriptive alt text and lazy-load below-fold images. See [content-authoring.md § Images](./content-authoring.md#images) for the full pattern.
+**Images** in content are markdown images, which become `BasicImage` figures (or `BasicImage` used directly), routed through Astro's image pipeline: AVIF and WebP sources, dimensions, responsive `srcset` and lazy loading. Alt text is required; use `""` only for decorative images. See [content-authoring.md § Images](./content-authoring.md#images) for the full pattern.

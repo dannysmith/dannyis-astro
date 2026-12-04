@@ -38,9 +38,11 @@ This document covers the core architectural patterns and principles for Danny's 
 **What it does:**
 
 - All `<a>` tags in MDX automatically become `SmartLink` components
-- All `<img>` tags in MDX automatically become `BasicImage` components
+- Tables get a horizontal-scroll wrapper
 - Transparent to content authors - no imports needed
-- Provides automatic enhancements (external icons, security attributes, optimization, responsive images)
+- Provides automatic enhancements (external icons, security attributes)
+
+Images aren't remapped: markdown images on their own line become `BasicImage` at build time via the `satteriMarkdownImages` plugin (see `content-system.md`).
 
 **Implementation:**
 
