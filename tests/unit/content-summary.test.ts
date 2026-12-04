@@ -103,7 +103,8 @@ More text.`
   it('strips images whose caption contains a link or brackets', () => {
     const content =
       '![A cat|300](../../assets/cat.png "The cat (source: [Cat Art](https://cat.art))")\n\n' +
-      "![Dog](<my dog.png> 'A dog (good)')\n\nReal paragraph."
+      "![Dog](<my dog.png> 'A dog (good)')\n\n" +
+      '![A](cat.png "The \\"best\\" cat")\n\nReal paragraph.'
     expect(stripMDXElements(content)).toBe('Real paragraph.')
   })
 
