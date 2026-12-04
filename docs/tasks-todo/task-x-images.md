@@ -465,7 +465,7 @@ Settled by the experiments:
 Besides the **Decide:** points in the proposed usage:
 
 1. ~~**GIFs and AVIF text quality.**~~ Answered in phase 2: see above.
-2. **Lightbox:** keep the current canvas script (fixing `src` → `currentSrc`) or move to `<dialog>` + invoker commands? Open every figure image, or only those shown smaller than their real size? Gets its own phase either way.
+2. ~~**Lightbox:** keep the current canvas script (fixing `src` → `currentSrc`) or move to `<dialog>` + invoker commands?~~ Moved to #177, with options. Switching to `currentSrc` made the lightbox show the column-sized file, so this branch only restores full size.
 3. **What does right-click → save give you?** It's whichever generated version the browser picked, at a screen-appropriate width, not the original file. Good enough, or should the lightbox give access to the largest version?
 4. ~~**Relative paths in `<BasicImage src="../../assets/…">`** (C1): worth supporting so markdown and component paths match?~~ Supported in phase 4, since the plugin handles them like markdown paths.
 5. ~~**Where variant lookup lives.**~~ Answered in phase 2: a Sätteri plugin writing exact-path globs (option 2 below).

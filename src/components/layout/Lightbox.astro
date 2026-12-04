@@ -56,13 +56,29 @@
     // <img> or any ancestor — see docs/developer/component-patterns.md.
     const SKIP = 'a[href], button, summary, label, [role="button"], [data-no-lightbox]'
 
+    // The full-size file in the format the browser chose for the page (e.g. the
+    // AVIF). `currentSrc` is sized for the text column, so find the srcset that
+    // holds it and take its last candidate: Astro lists them smallest first, ending
+    // at the image's own width (or 2× an explicit `width`). Images without a
+    // srcset use their one file.
+    function fullSizeSource(img: HTMLImageElement) {
+      const candidates = [...(img.closest('picture')?.querySelectorAll('source') ?? []), img]
+      for (const element of candidates) {
+        const urls = (element.getAttribute('srcset') ?? '')
+          .split(',')
+          .map(candidate => candidate.trim().split(/\s+/)[0])
+          .filter(Boolean)
+          .map(url => new URL(url, document.baseURI).href)
+        if (urls.includes(img.currentSrc)) return urls.at(-1)
+      }
+      return img.currentSrc || img.src
+    }
+
     function openLightbox(clickedImg: HTMLImageElement) {
       lightbox.classList.add('is-open')
 
-      // currentSrc is the file the browser chose from <picture>/srcset (e.g. the
-      // AVIF), rather than the fallback in `src`.
       const image = new Image()
-      image.src = clickedImg.currentSrc || clickedImg.src
+      image.src = fullSizeSource(clickedImg) ?? clickedImg.src
       image.onload = function () {
         lightboxCanvas.width = image.width
         lightboxCanvas.height = image.height
