@@ -54,12 +54,7 @@ Everything else is in the Mac app's domain.
 
 ### On the phone
 
-<BasicImage
-  src="/src/assets/articles/2026-10-20-voicepad-ios-app.png"
-  alt="The Voicepad iPhone app: a big red record button above a list of notes, each with a play button, its length and an icon for the device it came from"
-  width={300}
-  caption="The iPhone app, which I rarely open"
-/>
+![The Voicepad iPhone app: a big red record button above a list of notes, each with a play button, its length and an icon for the device it came from|framed|300](../../assets/articles/2026-10-20-voicepad-ios-app.png 'The iPhone app, which I rarely open')
 
 The iOS app is mostly a big red button and a list of what I've recorded. Besides the phone app, I can also start recordings from:
 
@@ -81,9 +76,9 @@ In the car it's a voice-first screen: I say "new note", "add to my last note" or
 The watch records on its own regardless of whether it's in range of my phone and syncs to the phone whenever it next connects. Much like with the phone, I can start recordings via the app itself, a *complication* or Siri.
 
 <Grid columns={3}>
-![A watch face with Voicepad's complication in the bottom-right corner](../../assets/articles/2026-10-20-voicepad-watch-complication.png 'The complication')
-![The Voicepad watch app: a big red record button above a grey Append button](../../assets/articles/2026-10-20-voicepad-watch-app.png 'The app')
-![The Voicepad watch app while recording: a timer showing 0:03 above a red Stop button](../../assets/articles/2026-10-20-voicepad-watch-recording.png 'Recording')
+![A watch face with Voicepad's complication in the bottom-right corner|framed](../../assets/articles/2026-10-20-voicepad-watch-complication.png 'The complication')
+![The Voicepad watch app: a big red record button above a grey Append button|framed](../../assets/articles/2026-10-20-voicepad-watch-app.png 'The app')
+![The Voicepad watch app while recording: a timer showing 0:03 above a red Stop button|framed](../../assets/articles/2026-10-20-voicepad-watch-recording.png 'Recording')
 </Grid>
 
 ### Appending
@@ -114,12 +109,7 @@ Each segment is one CloudKit record carrying:
 The last field is JSON in a single text column so I can add to it without needing to change CloudKit's schema. It's mostly there for debugging, but the Mac also uses the time zone to file each note under the right day for wherever I recorded it.
 </Callout>
 
-<BasicImage
-  src="/src/assets/articles/2026-10-20-voicepad-mac-segment-details.png"
-  alt="The Mac app's details for a two-part note recorded on my Apple Watch. Each part lists when it was recorded and synced, its length and audio file, then the recording details: app version, device, how it ended, which microphone, system version, time zone and what triggered it"
-  width={524}
-  caption="The two segments of a note from my watch. Everything from appVersion down is the recording details JSON"
-/>
+![The Mac app's details for a two-part note recorded on my Apple Watch. Each part lists when it was recorded and synced, its length and audio file, then the recording details: app version, device, how it ended, which microphone, system version, time zone and what triggered it|framed|524](../../assets/articles/2026-10-20-voicepad-mac-segment-details.png 'The two segments of a note from my watch. Everything from appVersion down is the recording details JSON')
 
 The phone uploads as soon as I hit stop, even if I lock it straight away. The Mac gets a push from CloudKit and also checks every few minutes, because pushes are best-effort. **Sync is one-way** from the phone to the Mac. The only thing that ever goes back the other way is a deletion (for when I've recorded something by accident).
 
@@ -164,12 +154,7 @@ When the Mac app receives a new note via CloudKit sync, it waits for half an hou
 5. **Generate a markdown document** from the transcript using Claude.
 6. **File** that in my Obsidian inbox and add a link to that day's daily note.
 
-<BasicImage
-  src="/src/assets/articles/2026-10-20-voicepad-mac-log.png"
-  alt="A note's log in the Mac app: synced parts 1 and 2 from iPhone, processing started, transcribed with Whisper, AI clean-up with Sonnet in 5 seconds, AI note with Opus in 10 seconds over 4 turns, added to the inbox, and linked from the daily note"
-  width={388}
-  caption="One note's log, step by step"
-/>
+![A note's log in the Mac app: synced parts 1 and 2 from iPhone, processing started, transcribed with Whisper, AI clean-up with Sonnet in 5 seconds, AI note with Opus in 10 seconds over 4 turns, added to the inbox, and linked from the daily note|framed|388](../../assets/articles/2026-10-20-voicepad-mac-log.png "One note's log, step by step")
 
 ![My daily note for 13 October in Obsidian, with two lines added by Voicepad: '16:29 Voice note: Testing voice notes via CarPlay widget' and '21:02 Voice note: Voice note append test'](../../assets/articles/2026-10-20-voicepad-obsidian-daily-note.png "The daily note that log mentions, linking to that note and a later append test")
 
@@ -304,7 +289,7 @@ The placeholders are where "boring" code helps the model by cheaply working out 
 - `{{vaultNames}}` is the names of every note in the folders the step lists (people, places, projects), so Sonnet can spell "Chungdam" correctly without searching for it.
 - `{{vocabulary}}` is a list of my own jargon from the app's settings.
 
-![Voicepad's Vocabulary and Corrections settings: a list of words (Voicepad, CarPlay, TestFlight, WhisperKit, Control Centre), and find-and-replace pairs such as 'control center' to 'Control Centre' and 'voice pad' to 'Voicepad'](../../assets/articles/2026-10-20-voicepad-settings-vocabulary.png 'My vocabulary list for the clean-up step, and the plain find-and-replace corrections applied before Claude sees anything')
+![Voicepad's Vocabulary and Corrections settings: a list of words (Voicepad, CarPlay, TestFlight, WhisperKit, Control Centre), and find-and-replace pairs such as 'control center' to 'Control Centre' and 'voice pad' to 'Voicepad'|framed](../../assets/articles/2026-10-20-voicepad-settings-vocabulary.png 'My vocabulary list for the clean-up step, and the plain find-and-replace corrections applied before Claude sees anything')
 
 The `schema.json` for the **clean-up** step looks like this:
 

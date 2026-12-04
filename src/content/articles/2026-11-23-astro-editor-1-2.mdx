@@ -55,7 +55,7 @@ In both cases I'm very much in *writer mode* and usually have no desire to run t
 
 The new git features are built with this kind of use-case in mind. When you switch on the **[Git Panel](https://astroeditor.danny.is/git/)** in a project's settings, Astro Editor will check a bunch of stuff and show it to you like this, highlighting anything it reckons might cause problems:
 
-![The Git section of a project's settings with the experimental Git panel switched on. Below the toggle it lists the git binary and version, the repository folder, the main branch up to date with origin/main, a remote reached with your credentials, the name and email commits will use, and no hooks](../../assets/articles/2026-11-26-git-settings-panel.png)
+![The Git section of a project's settings with the experimental Git panel switched on. Below the toggle it lists the git binary and version, the repository folder, the main branch up to date with origin/main, a remote reached with your credentials, the name and email commits will use, and no hooks|framed](../../assets/articles/2026-11-26-git-settings-panel.png)
 
 With this set up, you'll see a new pane in the right sidebar.
 
@@ -65,15 +65,15 @@ The remote and current branch are shown at the top along with controls to pull a
 
 Everything below that is concerned **only with helping you commit stuff related to the content item you currently have open**. The current entry's status is shown along with any images or files associated with it. Right now, this article is uncommitted and I've dragged a bunch of screenshots into it. Here's what that looks like in the git panel:
 
-![The Git tab for this article: main in sync with origin/main, the entry marked Untracked and never committed above a Stage 15 files button, and fourteen ticked screenshots under Files it uses](../../assets/articles/2026-11-26-git-panel.png)
+![The Git tab for this article: main in sync with origin/main, the entry marked Untracked and never committed above a Stage 15 files button, and fourteen ticked screenshots under Files it uses|framed|380](../../assets/articles/2026-11-26-git-panel.png)
 
 The current file is always *selected*, and images or assets it uses are checked by default but can be *deselected* by clicking the checkbox. The **Other changes** toggle shows any other uncommitted changes in the repo and allows you to check them if you want. Any images you've dragged into the current item and afterwards removed are shown in the **Files it uses** list, but are unchecked because you probably don't wanna commit them. That looks like this:
 
-![The Files it uses list, with two images ticked and a third unticked, marked No longer used in the entry](../../assets/articles/2026-11-23-ae-git-files.png 'An image you added and then took out')
+![The Files it uses list, with two images ticked and a third unticked, marked No longer used in the entry|framed|349](../../assets/articles/2026-11-23-ae-git-files.png 'An image you added and then took out')
 
 Clicking **Stage `n` files** will run `git add` on the content item itself and all the checked files and show a card like this where you can double-check what's going to be committed and write a commit message.
 
-![The commit card, headed 16 files staged for commit, with a message box pre-filled with Add “Astro Editor 1.2”, Cancel and Commit 16 files buttons, and the list of files to be committed to main](../../assets/articles/2026-11-26-stage-git.png)
+![The commit card, headed 16 files staged for commit, with a message box pre-filled with Add “Astro Editor 1.2”, Cancel and Commit 16 files buttons, and the list of files to be committed to main|framed|362](../../assets/articles/2026-11-26-stage-git.png)
 
 Clicking **Cancel** will close the card and unstage the files. Clicking **Commit** will actually make the commit.
 
@@ -93,7 +93,7 @@ You can read a bit more about this in the docs on [How YAML is handled](https://
 
 I've finally decided to add syntax highlighting for fenced code blocks because it just feels a bit nicer when you're reading over content. It's only on when your cursor is inside the block.
 
-![A Ruby code block in the editor with the cursor inside it, so the def and end keywords, the method name and the string are each coloured](../../assets/articles/2026-11-26-syntax-highlighting.png)
+![A Ruby code block in the editor with the cursor inside it, so the def and end keywords, the method name and the string are each coloured|framed](../../assets/articles/2026-11-26-syntax-highlighting.png)
 
 I still think actually *writing* code blocks should happen in a code editor.
 
@@ -101,7 +101,7 @@ I still think actually *writing* code blocks should happen in a code editor.
 
 In the [1.1 post](/writing/astro-editor-1-1) I said the file name pattern syntax was fairly simple and that *I'd end up allowing for more complex patterns in here sometime soon*. The collection-scoped setting now looks like this.
 
-![The New Files settings for a collection. The Name pattern is set to a date followed by the title, with Date, Title and Date and title preset buttons below it and a preview turning My Trip to the Lake into 2026-11-26-my-trip-to-the-lake.mdx](../../assets/articles/2026-11-26-filename-setting.png)
+![The New Files settings for a collection. The Name pattern is set to a date followed by the title, with Date, Title and Date and title preset buttons below it and a preview turning My Trip to the Lake into 2026-11-26-my-trip-to-the-lake.mdx|framed](../../assets/articles/2026-11-26-filename-setting.png)
 
 And for a post called *My Trip to the Lake*, created at 14:15 on 23 November 2026, you can now use [patterns](https://astroeditor.danny.is/project-settings/#file-names) like this:
 
@@ -152,9 +152,9 @@ The latest releases include loads of little bugfixes and reliability improvement
 For example... deleting a file now moves it to the OS trash, and there's a global setting for this. Plus...
 
 <Grid columns={3}>
-![The component builder for Starlight's Aside, with the Icon dropdown open showing a preview beside each icon name: bars, translate, pencil, pen, document and more](../../assets/articles/2026-11-26-starlight-icons.png 'In Starlight sites, built-in components which use an `icon` prop now show previews in the dropdown.')
-![A Tags field with de typed in, suggesting design, development, web design and web development, each with a count of how many entries use it](../../assets/articles/2026-11-26-tags.png 'Frontmatter fields for things like tags now suggest other tags already used in the same collection.')
-![The macOS emoji picker open below an empty Emoji field, which has a smiley button at its right-hand end](../../assets/articles/2026-11-26-emoji-picker.png 'On macOS, frontmatter fields and component props named `emoji` get an emoji picker.')
+![The component builder for Starlight's Aside, with the Icon dropdown open showing a preview beside each icon name: bars, translate, pencil, pen, document and more|framed](../../assets/articles/2026-11-26-starlight-icons.png 'In Starlight sites, built-in components which use an `icon` prop now show previews in the dropdown.')
+![A Tags field with de typed in, suggesting design, development, web design and web development, each with a count of how many entries use it|framed](../../assets/articles/2026-11-26-tags.png 'Frontmatter fields for things like tags now suggest other tags already used in the same collection.')
+![The macOS emoji picker open below an empty Emoji field, which has a smiley button at its right-hand end|framed](../../assets/articles/2026-11-26-emoji-picker.png 'On macOS, frontmatter fields and component props named `emoji` get an emoji picker.')
 </Grid>
 
 
