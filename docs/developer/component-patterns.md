@@ -201,7 +201,7 @@ Cross-card abstractions: the `.card-shell` utility (the bordered tile with a gro
 
 ### Opting out of the lightbox
 
-`Lightbox.astro` binds a delegated click handler to every `img[alt]` on the page and zooms it into a full-screen canvas. Two rules keep that from firing where it shouldn't:
+`Lightbox.astro` binds a delegated click handler to every `img[alt]` on the page and zooms it into a full-screen canvas. It shows the largest file in the image's `srcset`, in the format the browser chose, rather than the column-sized `currentSrc`. Two rules keep that from firing where it shouldn't:
 
 1. **Interactive ancestors win automatically.** An image inside an `a[href]`, `button`, `summary`, `label` or `[role="button"]` is never lightboxed — its click already navigates or triggers a control. This covers all card covers and icons (they sit inside `card-link`) with no per-component work, and covers future cards for free.
 2. **`data-no-lightbox` is the explicit opt-out.** Honoured on the `<img>` **or any ancestor**, so you never prop-drill it. Put it on the image for `<Image>`/`<Picture>` (extra attributes spread onto the `<img>`: `<Image src={…} alt="" data-no-lightbox />`), or on a wrapper (`<figure>`, a `<Grid>`, a section) for anything that hides its `<img>` behind markup — e.g. `BasicImage`. `ProjectIcon` sets it directly, since its icon renders outside a link on `/making`.

@@ -2,7 +2,7 @@
 
 Rework how images work on the site: markdown-first authoring with captions, display options and light/dark variants, and a simpler `BasicImage` underneath. Closes [#176](https://github.com/dannysmith/dannyis-astro/issues/176).
 
-The requirements, decisions, findings and remaining questions are in the brief, [`task-x-images.md`](./task-x-images.md). It stays as the reference and the place for notes. Record anything decided or learned during this task there, then build from it here.
+The requirements, decisions, findings and remaining questions are in the brief, [`task-2026-12-04-x-images.md`](./task-2026-12-04-x-images.md). It stays as the reference and the place for notes. Record anything decided or learned during this task there, then build from it here.
 
 Each phase should leave the site working and pass `bun run check:all`. For visual changes, check light and dark with `bun run shoot` on the styleguide and a post with images.
 
@@ -78,7 +78,9 @@ Updating existing posts to use the new options is #178.
 
 ## Phase 7: Review
 
-- [ ] Review the whole change for correctness and leftover complexity.
-- [ ] Update the styleguides (`src/pages/styleguide/`, `src/content/articles/article-styleguide.mdx`) so every option has a working example.
-- [ ] Update developer docs for accuracy: `docs/developer/content-authoring.md` (images and galleries), `content-system.md` (the Sätteri plugins), `component-patterns.md` (lightbox), `architecture-guide.md` and `accessibility-and-performance.md` (image mentions).
-- [ ] Close #176 and move both task docs to `docs/tasks-done/`.
+- [x] Review the whole change for correctness and leftover complexity. Fixed from the review: bleed corners, borders and caption alignment now apply only in the article layout, where bleeds happen; `@assets/…` paths work in markdown images; a `/src/…` string outside MDX throws instead of 404ing in production; simpler variant logic; a duplicated `class` on hotlinked images.
+- [x] Update the styleguides (`src/pages/styleguide/`, `src/content/articles/article-styleguide.mdx`) so every option has a working example. Added a `.dark` file found by name (`styleguide-theme.png`), a pinned `.dark` path and a hotlinked `public/` image.
+- [x] Update developer docs for accuracy: `docs/developer/content-authoring.md` (images and galleries), `content-system.md` (the Sätteri plugins), `component-patterns.md` (lightbox), `architecture-guide.md` and `accessibility-and-performance.md` (image mentions).
+- [x] Move both task docs to `docs/tasks-done/`. #176 closes with the pull request.
+
+Left as they are: hard-break-separated and reference-style images aren't converted; the "both variants" warning repeats once per feed; `|300` images open at 2× in the lightbox, not the original (#177).
