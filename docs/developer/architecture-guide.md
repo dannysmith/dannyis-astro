@@ -48,7 +48,6 @@ This document covers the core architectural patterns and principles for Danny's 
 // src/config/mdx-components.ts — a single shared mapping
 export const MDX_COMPONENT_REMAPPING = {
   a: SmartLink,               // Auto-detects internal/external, adds icons/attributes
-  img: BasicImage,            // Responsive images with optimization
   table: WrappedTable,        // Adds horizontal-scroll wrapper
   'markdown-preview': MarkdownBlock,
   'file-tree': FileTree,
@@ -360,7 +359,7 @@ Every layout also includes `<MainNavigation />`, the site menu. Its items live i
 
 **Simple content pages** (no real custom design) — write a routed `.mdx` like `now.mdx` / `ai.mdx`: frontmatter with `layout: '@layouts/Page.astro'` plus the props above, then markdown. All the usual MDX components are available (auto-imported by the `satteri-mdx-imports` plugin) and the markdown plugins apply — the same plugin also wires up the `a`/`img`/etc. remapping that collection content gets for any page using the `Page.astro` layout.
 
-**Images on pages** — put them in `src/assets/<section>/` (e.g. `src/assets/using/` for the `/using` mini-site, mirroring `src/assets/articles/`) and reference them with a relative markdown image. The `img → BasicImage` remapping optimizes them and a title string becomes a caption; wrapping a few images in a `<Grid>` lays them out as a side-by-side gallery.
+**Images on pages** — put them in `src/assets/<section>/` (e.g. `src/assets/using/` for the `/using` mini-site, mirroring `src/assets/articles/`) and reference them with a relative markdown image. They become optimised `BasicImage` figures and a title string becomes a caption (see `content-authoring.md`); wrapping a few images in a `<Grid>` lays them out as a side-by-side gallery.
 
 **Pages with bespoke designs** — make a `thing.astro` that duplicates the shell from `BasicPage.astro` and write the content/styling directly as HTML/Astro/CSS. If part of such a page is genuinely better as MDX, split it: `thing/index.astro` imports a sibling `thing/_thing.mdx` and renders its `<Content />`. Only do this when MDX really is the best tool for that content.
 

@@ -111,30 +111,38 @@ Icons: Use `emoji` for text emoji or `icon` for heroicons (e.g., `icon="heroicon
 
 `largeHeading` (boolean, default `false`): gives the `title` more presence — a step larger with a hairline rule beneath — so it doesn't get lost above a long body. Needs a `title` to have any effect.
 
-**BasicImage** - Optimized images with optional full-bleed:
+**Images** - In `.mdx`, a markdown image on its own line becomes a `BasicImage` figure, optimised to AVIF/WebP with a JPEG fallback:
 
 ```mdx
-import photo from '@assets/articles/my-article/photo.jpg';
-
-<BasicImage src={photo} alt="Descriptive alt text" />
-<BasicImage src={photo} alt="Full width" bleed="full" />
-<BasicImage src={photo} alt="Accessible alt" caption="Caption shown to readers" />
+![Accessible alt text](../../assets/articles/photo.jpg 'Caption shown to readers')
+![The Voicepad iPhone app|framed|300](../../assets/articles/voicepad-ios.png 'The *iPhone* app ([source](https://example.com))')
 ```
 
-(The image asset still needs importing — only the `BasicImage` component is auto-imported.)
+- **Caption:** the title (the quoted text after the path). It can hold inline markdown: links, emphasis, code.
+- **Display options** go at the end of the alt text after `|`, in any order: a number (maximum width in CSS pixels), `framed`, and `fullbleed`, `leftbleed` or `rightbleed` (articles only). They're removed from the alt text. Only the end of the alt is read, so `Before | after` stays as it is.
+- **Light and dark versions:** put a file named `photo.dark.jpg` beside `photo.jpg` and it replaces it in dark mode. For a dark original, add `photo.light.jpg` instead. The markdown doesn't change, and print and feeds get the file you wrote. Writing a `.light`/`.dark` path shows exactly that file in both themes.
+- Remote URLs and files in `public/` (`/uploads/…`) are hotlinked as they are.
+- An image inside a line of text or inside a link stays a plain optimised `<img>`, with no figure or caption. A linked image follows its link rather than opening the lightbox.
 
-`alt` is required (use `""` for decorative images). A `caption` renders as a `<figcaption>` and is independent of the alt text; put any credit or source in the caption. Other props (`width`, `loading`, `class`…) pass through to the image. In `.mdx` files you can also add a caption to a plain markdown image via its title string —
-the third quoted argument becomes the caption:
+In `.md` files none of this applies: the title stays an HTML `title` attribute.
+
+**BasicImage** - The component behind markdown images, for things markdown doesn't cover (`bleed`, `height`, Astro props like `priority`):
 
 ```mdx
-![Accessible alt text](./photo.jpg 'Caption shown to readers')
+<BasicImage src="/src/assets/articles/photo.jpg" alt="Full width" bleed="full" />
+<BasicImage src="../../assets/articles/photo.jpg" alt="Accessible alt">
+  Caption with *markdown*
+</BasicImage>
+
+import photo from '@assets/articles/photo.jpg'
+import photoDark from '@assets/articles/photo-dark.jpg'
+
+<BasicImage src={photo} darkSrc={photoDark} alt="Descriptive alt text" caption="A caption" />
 ```
 
-This is `.mdx`-only: in `.md` files the `img → BasicImage` remapping doesn't run, so the
-title stays a standard HTML `title` attribute and no caption is rendered.
+`alt` is required (use `""` for decorative images). The caption is the `caption` prop or the children; put any credit or source in it. A `/src/assets/…`, `/assets/…` or relative path string is turned into an import at build time and picks up `.light`/`.dark` files like a markdown image; an imported image takes explicit `darkSrc`/`lightSrc`. In `.astro` files, import the image. Other props (`width`, `loading`, `class`…) pass through to the image.
 
-**Image galleries** - Wrap two or more markdown images in a `<Grid>` for a side-by-side
-gallery. Captions and the lightbox still work, and the images flow into the grid's columns:
+**Image galleries** - Wrap two or more markdown images in a `<Grid>` for a side-by-side gallery. Captions and the lightbox still work, and the images flow into the grid's columns. `bleed="left" | "right" | "full"` breaks the grid out of the article column:
 
 ```mdx
 <Grid columns={2}>
@@ -142,10 +150,6 @@ gallery. Captions and the lightbox still work, and the images flow into the grid
 ![Alt text](./two.jpg 'Another caption')
 </Grid>
 ```
-
-(This works because the `satteri-unwrap-images` build plugin lifts each image out of its
-wrapping paragraph so the figures become direct children of the grid — see
-`docs/developer/content-system.md`.)
 
 **FileTree** - File/directory trees from a plain-text `tree` fenced code block (no import — a build-time markdown plugin renders it):
 

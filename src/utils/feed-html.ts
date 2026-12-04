@@ -13,8 +13,6 @@
  * - Expressive Code blocks become plain `<pre><code>` with real newlines.
  * - `md preview` and `tree` blocks (raw `<markdown-preview>` / `<file-tree>`,
  *   whose content is in a `code` attribute) become plain code blocks.
- * - Markdown image captions (a `caption` attribute meant for BasicImage)
- *   become a `<figure>` with a `<figcaption>`.
  * - A BasicImage with light/dark variants keeps one image: the other theme's
  *   copy (`data-theme-alternate`) is removed.
  * - Mermaid diagrams become their RSS-only image (or a link to the post if
@@ -225,13 +223,6 @@ function replacement(node: Element, link: string): ElementContent[] | undefined 
       (child): child is Element => child.type === 'element' && child.tagName === 'img',
     )
     return img ? [img] : []
-  }
-
-  if (tagName === 'img' && typeof properties.caption === 'string' && properties.caption) {
-    const { caption, ...rest } = properties
-    return [
-      el('figure', {}, [{ ...node, properties: rest }, el('figcaption', {}, [text(caption)])]),
-    ]
   }
 
   if (tagName === 'input' && properties.type === 'checkbox') {

@@ -1068,12 +1068,12 @@ Provide a title to skip the fetch or override it:
       <SGSwitcher>
         <Grid columns={2}>
           <BasicImage
-            src="/src/assets/articles/styleguide-image.jpg"
+            src={styleguideImage}
             alt="Wooden deck with striped columns and glass panels"
             caption="Left"
           />
           <BasicImage
-            src="/src/assets/articles/styleguide-image.jpg"
+            src={styleguideImage}
             alt="Wooden deck with striped columns and glass panels"
             caption="Right"
           />
@@ -1395,8 +1395,10 @@ Provide a title to skip the fetch or override it:
           <td><code>ImageMetadata | string</code></td>
           <td><em>required</em></td>
           <td
-            >An imported image, a <code>/src/assets/…</code> or <code>/assets/…</code> path, a path in
-            <code>public/</code> or a remote URL.</td
+            >An imported image, a path in <code>public/</code> or a remote URL. In MDX, a <code
+              >/src/assets/…</code
+            >, <code>/assets/…</code> or relative path works too, and picks up <code>.light</code> /
+            <code>.dark</code> variants beside it.</td
           >
         </tr>
         <tr>
@@ -1453,10 +1455,21 @@ Provide a title to skip the fetch or override it:
     </WrappedTable>
 
     <h3 id="basic-image-default">Default</h3>
-    <p>A markdown image automatically becomes a BasicImage:</p>
+    <p>In MDX, a markdown image on its own line becomes a BasicImage:</p>
     <Code
       lang="md"
       code={'![Wooden deck with striped columns and glass panels](/src/assets/articles/styleguide-image.jpg)'}
+    />
+    <p>
+      Display options go at the end of the alt text after <code>|</code>, in any order: a number for
+      <code>width</code>, <code>framed</code>, and <code>fullbleed</code>, <code>leftbleed</code> or
+      <code>rightbleed</code> for <code>bleed</code>. They're removed from the alt text. A
+      <code>.light</code> or <code>.dark</code> file beside the image replaces it in that theme. Images
+      inside a line of text or a link are plain images, with no figure.
+    </p>
+    <Code
+      lang="md"
+      code={"![The Voicepad iPhone app|framed|300](../../assets/articles/voicepad-ios.png 'The *iPhone* app')"}
     />
     <p>Or place the component directly for more control:</p>
     <Code
@@ -1464,10 +1477,7 @@ Provide a title to skip the fetch or override it:
       code={'<BasicImage\n  src="/src/assets/articles/styleguide-image.jpg"\n  alt="Wooden deck with striped columns and glass panels"\n/>'}
     />
     <ResizableContainer>
-      <BasicImage
-        src="/src/assets/articles/styleguide-image.jpg"
-        alt="Wooden deck with striped columns and glass panels"
-      />
+      <BasicImage src={styleguideImage} alt="Wooden deck with striped columns and glass panels" />
     </ResizableContainer>
 
     <h3 id="basic-image-framed">Framed</h3>
@@ -1477,7 +1487,7 @@ Provide a title to skip the fetch or override it:
     />
     <ResizableContainer>
       <BasicImage
-        src="/src/assets/articles/styleguide-image.jpg"
+        src={styleguideImage}
         alt="Architectural photograph with a frame treatment"
         framed
       />
@@ -1485,11 +1495,10 @@ Provide a title to skip the fetch or override it:
 
     <h3 id="basic-image-caption">With caption</h3>
     <p>
-      Use the <code>caption</code> prop for a caption that differs from the alt text. In
-      <code>.mdx</code> content you can also add it to a plain markdown image via its title (the third
-      quoted argument); the <code>img → BasicImage</code> remapping isn't available in <code
-        >.md</code
-      >, so there the title stays a native <code>title</code> attribute.
+      Use the <code>caption</code> prop or children for a caption that differs from the alt text. For
+      a markdown image in <code>.mdx</code>, the title (the quoted text after the path) is the
+      caption, and can hold inline markdown such as links. In <code>.md</code> files the title stays a
+      native <code>title</code> attribute.
     </p>
     <Code
       lang="md"
@@ -1501,7 +1510,7 @@ Provide a title to skip the fetch or override it:
     />
     <ResizableContainer>
       <BasicImage
-        src="/src/assets/articles/styleguide-image.jpg"
+        src={styleguideImage}
         alt="Accessible alt text"
         caption="Caption shown to readers"
       />
@@ -1515,7 +1524,7 @@ Provide a title to skip the fetch or override it:
     />
     <ResizableContainer>
       <BasicImage
-        src="/src/assets/articles/styleguide-image.jpg"
+        src={styleguideImage}
         alt="Architectural photograph combining frame and caption treatments"
         caption="Modern architectural details, from Unsplash"
         framed
@@ -1533,7 +1542,7 @@ Provide a title to skip the fetch or override it:
     />
     <ResizableContainer>
       <BasicImage
-        src="/src/assets/articles/styleguide-image.jpg"
+        src={styleguideImage}
         alt="A small version of the architectural photograph"
         width={300}
       />
@@ -1574,11 +1583,7 @@ Provide a title to skip the fetch or override it:
       lang="mdx"
       code={'<BasicImage src="/src/assets/articles/styleguide-image.jpg" alt="…" bleed="full" />'}
     />
-    <BasicImage
-      src="/src/assets/articles/styleguide-image.jpg"
-      alt="Image demonstrating a full-bleed layout"
-      bleed="full"
-    />
+    <BasicImage src={styleguideImage} alt="Image demonstrating a full-bleed layout" bleed="full" />
 
     <h3 id="basic-image-native">Native &lt;img&gt;</h3>
     <p>

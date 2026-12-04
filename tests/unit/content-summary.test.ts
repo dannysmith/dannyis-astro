@@ -100,6 +100,18 @@ More text.`
     expect(result).toBe('Real paragraph.')
   })
 
+  it('strips images whose caption contains a link or brackets', () => {
+    const content =
+      '![A cat|300](../../assets/cat.png "The cat (source: [Cat Art](https://cat.art))")\n\n' +
+      "![Dog](<my dog.png> 'A dog (good)')\n\nReal paragraph."
+    expect(stripMDXElements(content)).toBe('Real paragraph.')
+  })
+
+  it('strips linked images, link and all', () => {
+    const content = '[![A tool](./tool.png)](https://example.com)\n\nReal paragraph.'
+    expect(stripMDXElements(content)).toBe('Real paragraph.')
+  })
+
   it('should remove markdown headers', () => {
     const content = `# Main Title
 ## Subtitle

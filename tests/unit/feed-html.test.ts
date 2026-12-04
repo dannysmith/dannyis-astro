@@ -76,12 +76,6 @@ describe('cleanFeedHtml', () => {
   })
 
   describe('images', () => {
-    it('turns a markdown image caption into a figcaption', () => {
-      expect(clean('<img src="/a.webp" alt="Alt text" title="" caption="A caption">')).toBe(
-        '<figure><img src="https://danny.is/a.webp" alt="Alt text"><figcaption>A caption</figcaption></figure>',
-      )
-    })
-
     it('keeps one image of a light/dark pair', () => {
       expect(
         clean(

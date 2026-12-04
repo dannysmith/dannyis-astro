@@ -1,14 +1,15 @@
 ---
 /**
  * BasicImage renders a content image as a <figure> with an optional caption.
- * Markdown images in MDX are mapped to it (src/config/mdx-components.ts), and it
- * can be used directly like Astro's Picture.
+ * Markdown images in MDX become BasicImage (src/lib/satteri-markdown-images.mjs),
+ * and it can be used directly like Astro's Picture.
  *
- * - Local images (imported, or a `/src/assets/…` or `/assets/…` path) render
- *   through Picture as AVIF and WebP sources with a JPEG <img> fallback. GIFs
- *   get animated WebP with the GIF as the fallback, since AVIF would freeze them.
- * - Remote URLs and files in `public/` (e.g. `/uploads/…`) are hotlinked as a
- *   plain <img>.
+ * - Imported images render through Picture as AVIF and WebP sources with a
+ *   JPEG <img> fallback. GIFs get animated WebP with the GIF as the fallback,
+ *   since AVIF would freeze them. In MDX, a `/src/assets/…`, `/assets/…` or
+ *   relative path string is turned into an import at build time.
+ * - Any other string (remote URLs and files in `public/`, e.g. `/uploads/…`)
+ *   is hotlinked as a plain <img>.
  * - `darkSrc` / `lightSrc` swap in a different image for that theme. Both
  *   images are in the page and CSS hides the inactive one; it's lazy-loaded, so
  *   it isn't downloaded until it's shown. Print and feeds get the image `src`
@@ -44,18 +45,6 @@ type Props = OmitEach<ComponentProps<typeof Picture>, 'src' | 'alt'> & {
 
 const { src, darkSrc, lightSrc, alt, caption, bleed, framed = false, ...imageProps } = Astro.props
 
-const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*')
-
-/** A local image's metadata, or the URL of an image to hotlink. */
-async function resolve(source: Source): Promise<Source> {
-  if (typeof source !== 'string') return source
-  if (!source.startsWith('/src/assets/') && !source.startsWith('/assets/')) return source
-  const path = source.startsWith('/assets/') ? `/src${source}` : source
-  const load = assets[path]
-  if (!load) throw new Error(`BasicImage: no image at ${source}`)
-  return (await load()).default
-}
-
 const name = (source: Source) => (typeof source === 'string' ? source : source.src)
 
 if (darkSrc && lightSrc) {
@@ -75,10 +64,6 @@ const variants = dark
     ]
   : [{ theme: undefined, source: src, alternate: false }]
 
-const images = await Promise.all(
-  variants.map(async variant => ({ ...variant, source: await resolve(variant.source) })),
-)
-
 // Match the rendered width so browsers pick a sensibly sized file. The text
 // column caps at --measure-standard (70ch ≈ 700px); bleeds span wider. With an
 // explicit width, Astro's own `sizes` for that width is already right.
@@ -96,7 +81,7 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
 <figure class:list={['figure', bleed && `bleed-${bleed}`, { framed }]}>
   <div class="image-wrapper">
     {
-      images.map(({ theme, alternate, source }) => {
+      variants.map(({ theme, alternate, source }) => {
         const attributes = {
           alt,
           loading: 'lazy',

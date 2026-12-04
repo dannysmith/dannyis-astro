@@ -53,14 +53,14 @@ Answer the open technical questions with small tests before building the bigger 
 
 The markdown route: what `![alt|options](path "caption")` turns into. See "Approach for phases 3 and 4" in the brief, and start from the prototype in `docs/tasks-todo/temporary/satteri-markdown-images.prototype.mjs`.
 
-- [ ] **`satteri-markdown-images.mjs`**: in MDX, a paragraph containing only images becomes one `<BasicImage>` per image. Local paths are imported; remote and `public/` paths pass through as strings. Unit tests.
-- [ ] **Alt-text options** (M6 in the brief): a plain number for width, `framed`, `fullbleed`, `leftbleed`, `rightbleed`. Take options off the end of the alt while each is recognised (trimmed, case-insensitive), and remove them from the alt text. Unit tests for the parser, including alt text that naturally contains `|`.
-- [ ] **Captions with inline markdown**: the title parsed with `markdownToMdast` and passed as children. Feeds keep the markdown too.
-- [ ] **Variant lookup:** exact-path `import.meta.glob` expressions in the attributes for `.light`/`.dark` siblings of the filename written. A written path that's itself a `.light`/`.dark` file gets no lookup. A written path that doesn't exist is an error. Check what happens with glob characters (`[`, `{`, `*`) in a filename. Tests for the rules.
-- [ ] **Remove the `img` → `BasicImage` mapping** and retire `satteri-image-caption.mjs` and `satteri-unwrap-images.mjs`. `Grid` galleries must still work.
-- [ ] **Fix `generateSummary()`'s image stripping** so titles containing `)` and linked images don't leak into descriptions.
-- [ ] **Drop `BasicImage`'s site-wide asset glob** (brief, "Approach" item 6). The plugin rewrites `src="/src/assets/…"` on hand-written `<BasicImage>` into an import, and `.astro` callers import their images.
-- [ ] Check that inline images, linked images and `Grid` galleries behave as the brief describes (M7, M8), without writing special-case code unless something is actually broken.
+- [x] **`satteri-markdown-images.mjs`**: in MDX, a paragraph containing only images becomes one `<BasicImage>` per image. Local paths are imported; remote and `public/` paths pass through as strings. Unit tests.
+- [x] **Alt-text options** (M6 in the brief): a plain number for width, `framed`, `fullbleed`, `leftbleed`, `rightbleed`. Take options off the end of the alt while each is recognised (trimmed, case-insensitive), and remove them from the alt text. Unit tests for the parser, including alt text that naturally contains `|`.
+- [x] **Captions with inline markdown**: the title parsed with `markdownToMdast` and passed as children. Feeds keep the markdown too.
+- [x] **Variant lookup:** exact-path `import.meta.glob` expressions in the attributes for `.light`/`.dark` siblings of the filename written. A written path that's itself a `.light`/`.dark` file gets no lookup. A written path that doesn't exist is an error. Check what happens with glob characters (`[`, `{`, `*`) in a filename. Tests for the rules.
+- [x] **Remove the `img` → `BasicImage` mapping** and retire `satteri-image-caption.mjs` and `satteri-unwrap-images.mjs`. `Grid` galleries must still work.
+- [x] **Fix `generateSummary()`'s image stripping** so titles containing `)` and linked images don't leak into descriptions.
+- [x] **Drop `BasicImage`'s site-wide asset glob** (brief, "Approach" item 6). The plugin rewrites `src="/src/assets/…"` on hand-written `<BasicImage>` into an import, and `.astro` callers import their images.
+- [x] Check that inline images, linked images and `Grid` galleries behave as the brief describes (M7, M8), without writing special-case code unless something is actually broken.
 
 ## Phase 5: Frame redesign
 
