@@ -70,14 +70,13 @@ Design the new frame together: around the image only, different in light and dar
 
 ## Phase 6: Lightbox
 
-Decide between improving the current canvas script and a no-JavaScript `<dialog>` opened with invoker commands (see the brief), then build it. It must show the variant for the current theme, and let a linked image's link win.
+Rebuilding the lightbox is #177. On this branch, only make it show the full-size image again, as it does on `main`.
 
-## Phase 7: Content migration
+- [x] Open the largest file in the format the browser chose, rather than the column-sized `currentSrc`.
 
-- [ ] Convert the direct `<BasicImage width={300}>` phone screenshots to markdown with `|300`.
-- [ ] Use variants or `framed` in existing posts where it helps (Danny to pick).
+Updating existing posts to use the new options is #178.
 
-## Phase 8: Review
+## Phase 7: Review
 
 - [ ] Review the whole change for correctness and leftover complexity.
 - [ ] Update the styleguides (`src/pages/styleguide/`, `src/content/articles/article-styleguide.mdx`) so every option has a working example.
