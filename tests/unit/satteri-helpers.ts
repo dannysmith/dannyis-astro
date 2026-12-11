@@ -11,11 +11,18 @@ export type JsxNode = {
 }
 export type CodeNode = { type: string; lang?: string | null }
 
-/** The `data.astro` bag Astro's processors seed before plugins run. */
-export function astroData(frontmatter: Record<string, unknown> = {}) {
+/**
+ * The `data.astro` bag Astro's processors seed before plugins run. Pass a
+ * collection name to render as an entry of that collection, as Astro does
+ * with `experimental.collectionMetadata` enabled.
+ */
+export function astroData(frontmatter: Record<string, unknown> = {}, collection?: string) {
   return {
     astro: {
       frontmatter,
+      collection: collection
+        ? { name: collection, type: 'build-time', loader: { name: 'glob-loader' }, descriptors: {} }
+        : undefined,
       headings: [],
       localImagePaths: new Set<string>(),
       remoteImagePaths: new Set<string>(),

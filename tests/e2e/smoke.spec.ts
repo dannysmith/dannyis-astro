@@ -224,6 +224,11 @@ test.describe('Content Filtering Tests', () => {
     // Should contain items
     expect(content).toContain('<item>')
 
+    // Mermaid diagrams in posts arrive as images. satteriMermaid only makes
+    // them when Astro tells it a file's collection, which needs
+    // `experimental.collectionMetadata`: this fails if that stops working.
+    expect(content).toMatch(/feed-images\/mermaid-[0-9a-f]{16}\.webp/)
+
     // Basic XML structure
     expect(content).toContain('<?xml')
     expect(content).toContain('<rss')
