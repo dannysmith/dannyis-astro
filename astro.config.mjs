@@ -84,6 +84,11 @@ export default defineConfig({
   experimental: {
     svgOptimizer: svgoOptimizer(),
     incrementalBuild: true,
+    // Tells Markdown plugins which content collection a file belongs to
+    // (`ctx.data.astro.collection`). satteriMermaid needs it to make RSS
+    // images only for diagrams that can appear in a feed; turning it off
+    // silently drops those images from feeds.
+    collectionMetadata: true,
   },
   integrations: [
     expressiveCode({
@@ -147,7 +152,12 @@ export default defineConfig({
           mermaidConfig,
           colorReplacements: mermaidColorReplacements,
           css: mermaidFontCss,
-          feedImages: { dir: FEED_IMAGES_DIR, urlBase: FEED_IMAGES_URL_BASE },
+          feedImages: {
+            dir: FEED_IMAGES_DIR,
+            urlBase: FEED_IMAGES_URL_BASE,
+            // The collections the RSS feeds draw from (src/pages/rss/_feed.ts)
+            collections: ['articles', 'notes'],
+          },
         }),
       ],
     }),

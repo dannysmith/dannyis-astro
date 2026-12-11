@@ -38,8 +38,8 @@
     "task:complete": "node scripts/complete-task.js"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.6",
-    "@astrojs/mdx": "8.1.2",
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/mdx": "8.2.0",
     "@astrojs/react": "7.1.2",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "^3.7.4",
@@ -48,7 +48,7 @@
     "@iconify-json/heroicons": "^1.2.3",
     "@iconify-json/simple-icons": "^1.2.101",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "7.4.12",
+    "astro": "7.5.0",
     "astro-embed": "^0.14.0",
     "astro-expressive-code": "^0.44.3",
     "astro-icon": "^1.2.0",
