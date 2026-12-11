@@ -1,5 +1,6 @@
 import { defineConfig, svgoOptimizer } from 'astro/config'
 import mdx from '@astrojs/mdx'
+import { napiImageService } from '@astrojs/image-napi'
 import sitemap from '@astrojs/sitemap'
 
 import { satteri, satteriHeadingIdsPlugin } from '@astrojs/markdown-satteri'
@@ -71,6 +72,9 @@ export default defineConfig({
     },
   },
   image: {
+    // Image optimisation via @napi-rs/image instead of Sharp. Our own image
+    // code (mirrorImage, OG images, Mermaid feed images) still uses Sharp.
+    service: napiImageService(),
     // Used for all Markdown images; not configurable per-image
     // Used for all `<Image />` and `<Picture />` components unless overridden with a prop
     layout: 'constrained',
