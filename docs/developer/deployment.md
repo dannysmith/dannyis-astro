@@ -39,6 +39,12 @@ Two pieces translate the static output into a working site:
 
 These are the only Vercel-shaped things in the repo — the base config, the script that finalises it, and the routing they describe. They configure headers and routing, not build behaviour; another host would express the same intent in its own config.
 
+## Image service
+
+Astro optimizes images with `@astrojs/image-napi` (`image.service` in `astro.config.mjs`), built on the Rust `@napi-rs/image`, rather than its default Sharp service. In a side-by-side build with an empty image cache it processed the site's ~3,500 image variants about 30% faster than Sharp (9m49s against 13m44s), almost all of the gain in AVIF encoding. At the same default qualities, AVIF and WebP files come out the same size or slightly smaller, and JPEGs about 25% bigger (and slightly sharper). JPEGs are only the `<picture>` fallback for browsers without AVIF or WebP. It can't decode GIFs; it would serve one unoptimized, with a build warning. There are none today.
+
+Our own image code still uses Sharp directly: mirrored link images (`src/utils/mirrorImage.ts`), OG images, and Mermaid feed images. So `sharp` stays a dependency either way. To switch back, remove `service` and the package.
+
 ## Search index (Pagefind)
 
 Full-text search is [Pagefind](https://pagefind.app): a static index generated **at build time** and served entirely client-side — no runtime, no serverless, consistent with "deploy anywhere". An inline integration (`src/lib/pagefind-integration.mjs`) runs Pagefind's Node indexer in the `astro:build:done` hook, writing `dist/pagefind/`. Because it rides `astro build`, the index lands in `dist/` before the Build job copies it into `.vercel/output/static/` — it ships like any other static asset, with no Vercel-specific handling. `dist/` is gitignored, so the index is never committed.
@@ -79,9 +85,9 @@ Keeping the manifest deploy-target-neutral means another host could read `dist/r
 
 ## Why builds are fast (caching)
 
-OG image generation (Satori + Resvg) and image optimization (Sharp) dominate build time. Both are cached across CI runs so unchanged work is skipped:
+OG image generation (Satori + Resvg) and image optimization dominate build time. Both are cached across CI runs so unchanged work is skipped:
 
-- **`node_modules/.astro/`** — Astro's own cache. It content-addresses optimized images, so unchanged source images aren't re-processed by Sharp.
+- **`node_modules/.astro/`** — Astro's own cache. It content-addresses optimized images, so unchanged source images aren't re-processed. The key includes the image service, so switching services re-processes every image once.
 - **`node_modules/.astro/og-cache/`** — our own OG image cache. Astro doesn't cache endpoint output, so `og-image-generator.ts` caches the rendered PNGs itself. It rides along inside Astro's cache directory, so one `actions/cache` step persists both between runs.
 - **`node_modules/.astro/link-cache/`** — captured `<head>`s from the pages `BookmarkCard` links to. Rides along in the same cache step. This one is about more than speed: it's what stops a build depending on other people's servers being up, and what lets a link that has since died keep the metadata it had when it worked.
 - **`node_modules/.astro/mirrored-images/`** — the downloaded, re-encoded images, one subdirectory per group (`links/` for the preview images of those same pages). Same cache step, same reasoning: a dead link keeps the image it had.
@@ -110,6 +116,6 @@ OG image generation (Satori + Resvg) and image optimization (Sharp) dominate bui
 To preserve "deployable anywhere":
 
 - ❌ Don't add runtime, serverless, or edge functions, or `@vercel/og`-style on-demand generation. Everything is generated at build time.
-- ❌ Don't rely on Vercel Image Optimization or any host-specific image pipeline — images are optimized at build time by Sharp.
+- ❌ Don't rely on Vercel Image Optimization or any host-specific image pipeline — images are optimized at build time by Astro's image service.
 - ❌ Don't commit generated assets (OG images, optimized image derivatives). They're CI artifacts.
 - ❌ Don't add host-specific config beyond the thin routing/header layer in `vercel.output-config.json`.
