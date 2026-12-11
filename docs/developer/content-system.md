@@ -246,7 +246,9 @@ MDAST plugins run first (array order), then MDAST→HAST conversion, then HAST p
 - `satteriAutolinkHeadings` - Appends an empty anchor to each heading (the `#` glyph is CSS-generated so TOC text stays clean)
 - `satteriExternalLinks` - Adds `target="_blank" rel="noopener noreferrer"` to external links (SmartLink semantics: absolute http(s) URL whose host isn't danny.is or a subdomain)
 - `satteriListDensity` - Adds `long-list-items` class to lists with paragraph-like items
-- `satteriMermaid` - Renders ` ```mermaid ` fences to inline SVG at **build time** (zero client JS) via `mermaid-isomorphic`. Theme-aware: sentinel colors from `src/config/mermaid.js` are rewritten to `--mermaid-*` variables defined in `src/styles/_mermaid.css` (see comments in those files for how and why). It also saves each diagram as an image **for RSS feeds only**, because readers strip inline SVG. The image is a 2x screenshot from the same render in the light colours, on white, saved as WebP in `node_modules/.astro/feed-images/` and served at `/feed-images/`. The site never uses these images; `cleanFeedHtml` swaps each diagram's SVG for its image
+- `satteriMermaid` - Renders ` ```mermaid ` fences to inline SVG at **build time** (zero client JS) via `mermaid-isomorphic`. Theme-aware: sentinel colors from `src/config/mermaid.js` are rewritten to `--mermaid-*` variables defined in `src/styles/_mermaid.css` (see comments in those files for how and why). It also saves each diagram as an image **for RSS feeds only**, because readers strip inline SVG. The image is a 2x screenshot from the same render in the light colours, on white, saved as WebP in `node_modules/.astro/feed-images/` and served at `/feed-images/`. The site never uses these images; `cleanFeedHtml` swaps each diagram's SVG for its image. Only diagrams that can reach a feed get one: entries of the collections in `feedImages.collections` (articles and notes) that aren't styleguides. Everything else, like the styleguide's Mermaid snippets, skips the screenshot, which is the slow part of the render. The plugin learns a file's collection from `ctx.data.astro.collection`, which Astro only sets with `experimental.collectionMetadata` enabled. Without it no diagram gets a feed image and feeds fall back to a link to the post; the RSS smoke test catches that
+
+**Which collection a file belongs to:** with `experimental.collectionMetadata` on, every Sätteri plugin can read `ctx.data.astro.collection` (`{ name, type, loader, descriptors }`). It's set for collection entries, MDX included, and `undefined` for pages and other Markdown outside a collection. Use it rather than matching on file paths. In unit tests, pass a collection name as the second argument of `astroData()` in `tests/unit/satteri-helpers.ts`
 
 **Location rationale:** Build-time plugins are kept in `src/lib/` separate from runtime utilities (`src/utils/`) and one-off scripts (`scripts/`). They run during the build process before any component code executes.
 
@@ -259,6 +261,7 @@ MDAST plugins run first (array order), then MDAST→HAST conversion, then HAST p
 - **Redirects:** Configured in `src/config/redirects.ts` plus per-page `redirectURL` frontmatter (see [architecture-guide.md § Redirects](./architecture-guide.md#redirects))
 - **Vite optimizations:** Excludes `@resvg/resvg-js`
 - **Markdown plugins:** Sätteri processor + plugin configuration
+- **`experimental.collectionMetadata`:** Gives Markdown plugins the collection of the file they're rendering. `satteriMermaid` depends on it (see above)
 - **Expressive Code:** Custom theme loaded from `src/config/code-theme.json`, with no frame box-shadow
 
 ## External Dependencies

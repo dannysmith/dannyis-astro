@@ -32,6 +32,17 @@ async function render(source: string): Promise<string> {
   return result.html
 }
 
+/** Render with feed images on (saved to a fresh temp dir), as `data` describes. */
+async function renderWithFeedImages(data: ReturnType<typeof astroData>) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'feed-images-'))
+  const feedImages = { dir, urlBase: '/feed-images', collections: ['articles', 'notes'] }
+  const { html } = await markdownToHtml(DIAGRAM, {
+    hastPlugins: [satteriMermaid({ ...pluginOptions, feedImages })],
+    data,
+  })
+  return { dir, html }
+}
+
 describe('satteriMermaid', () => {
   it('has a _mermaid.css definition for every replacement variable', () => {
     const css = readFileSync(new URL('../../src/styles/_mermaid.css', import.meta.url), 'utf8')
@@ -103,15 +114,10 @@ describe('satteriMermaid', () => {
   )
 
   it(
-    'saves an RSS-only image and points the SVG at it when feedImages is set',
+    'saves an RSS-only image and points the SVG at it for a feed entry',
     { timeout: 30_000 },
     async () => {
-      const dir = mkdtempSync(path.join(tmpdir(), 'feed-images-'))
-      const { html } = await markdownToHtml(DIAGRAM, {
-        hastPlugins: [
-          satteriMermaid({ ...pluginOptions, feedImages: { dir, urlBase: '/feed-images' } }),
-        ],
-      })
+      const { dir, html } = await renderWithFeedImages(astroData({}, 'notes'))
       const [file] = readdirSync(dir)
       expect(file).toMatch(/^mermaid-[0-9a-f]{16}\.webp$/)
       expect(html).toContain(`data-feed-image="/feed-images/${file}"`)
@@ -124,6 +130,19 @@ describe('satteriMermaid', () => {
   it('adds no feed image without feedImages', { timeout: 30_000 }, async () => {
     expect(await render(DIAGRAM)).not.toContain('data-feed-image')
   })
+
+  // Only entries that can reach a feed get an image; the rest skip the screenshot.
+  for (const [label, data] of [
+    ['outside any collection (a page)', astroData()],
+    ['in a collection no feed draws from', astroData({}, 'projects')],
+    ['a styleguide entry', astroData({ styleguide: true }, 'notes')],
+  ] as const) {
+    it(`adds no feed image for Markdown ${label}`, { timeout: 30_000 }, async () => {
+      const { dir, html } = await renderWithFeedImages(data)
+      expect(readdirSync(dir)).toEqual([])
+      expect(html).not.toContain('data-feed-image')
+    })
+  }
 
   it('fails the build on an invalid diagram', { timeout: 30_000 }, async () => {
     await expect(render('```mermaid\nnot a valid diagram %%%{\n```\n')).rejects.toThrow(

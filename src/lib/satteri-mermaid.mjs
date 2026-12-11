@@ -38,6 +38,13 @@
  * `data-feed-image` / `data-feed-image-width` attributes pointing at it, which
  * `cleanFeedHtml` (`src/utils/feed-html.ts`) swaps the SVG for. The site
  * itself never uses these images.
+ *
+ * Only diagrams that can reach a feed get one: entries of the collections in
+ * `feedImages.collections`, minus styleguides (which feeds exclude). Pages
+ * and other Markdown outside those collections skip the screenshot, which is
+ * the slow part. The collection comes from `ctx.data.astro.collection`, which
+ * Astro sets only with `experimental.collectionMetadata` enabled; without it
+ * no diagram gets a feed image, and feeds fall back to a link to the post.
  */
 import { createHash, randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
@@ -96,6 +103,15 @@ async function saveFeedImage(screenshot, key, { dir, urlBase }) {
 }
 
 /**
+ * Whether the document being rendered can appear in a feed: an entry of one
+ * of `collections` that isn't a styleguide.
+ */
+function inFeed(ctx, collections) {
+  const astro = ctx.data.astro
+  return collections.includes(astro?.collection?.name) && !astro?.frontmatter?.styleguide
+}
+
+/**
  * @param {object} [opts]
  * @param {object} [opts.mermaidConfig] Mermaid theme/config object passed to
  *   the renderer (see `src/config/mermaid.js`).
@@ -103,9 +119,10 @@ async function saveFeedImage(screenshot, key, { dir, urlBase }) {
  *   applied to the rendered SVG string (see `src/config/mermaid.js`).
  * @param {string} [opts.css] Stylesheet URL loaded into the render page
  *   (provides the site's fonts for label measurement).
- * @param {{ dir: string, urlBase: string }} [opts.feedImages] Where to save
- *   each diagram's RSS-only image, and the URL path that directory is served
- *   under. Omit to skip feed images.
+ * @param {{ dir: string, urlBase: string, collections: string[] }} [opts.feedImages]
+ *   Where to save each diagram's RSS-only image, the URL path that directory
+ *   is served under, and the content collections whose entries appear in
+ *   feeds. Omit to skip feed images.
  */
 export function satteriMermaid({ mermaidConfig, colorReplacements = [], css, feedImages } = {}) {
   // One renderer shared across every document in the build.
@@ -127,11 +144,12 @@ export function satteriMermaid({ mermaidConfig, colorReplacements = [], css, fee
         if (!codeChild || codeChild.data?.lang !== 'mermaid') return
 
         const diagram = ctx.textContent(codeChild).replace(/\n$/, '')
+        const withFeedImage = Boolean(feedImages) && inFeed(ctx, feedImages.collections)
         const [result] = await renderer([diagram], {
           css,
           mermaidConfig,
           prefix: `mermaid-${count++}`,
-          screenshot: Boolean(feedImages),
+          screenshot: withFeedImage,
         })
         if (result.status !== 'fulfilled') {
           throw new Error(
@@ -141,7 +159,7 @@ export function satteriMermaid({ mermaidConfig, colorReplacements = [], css, fee
 
         let svg = result.value.svg
         for (const [from, to] of colorReplacements) svg = svg.replaceAll(from, to)
-        if (feedImages && result.value.screenshot) {
+        if (withFeedImage && result.value.screenshot) {
           const key = [diagram, JSON.stringify(mermaidConfig), css].join('\n')
           const src = await saveFeedImage(result.value.screenshot, key, feedImages)
           const width = Math.round(result.value.width) + FEED_IMAGE_PADDING * 2
