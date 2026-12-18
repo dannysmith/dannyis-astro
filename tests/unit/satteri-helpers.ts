@@ -21,7 +21,12 @@ export function astroData(frontmatter: Record<string, unknown> = {}, collection?
     astro: {
       frontmatter,
       collection: collection
-        ? { name: collection, type: 'build-time', loader: { name: 'glob-loader' }, descriptors: {} }
+        ? {
+            name: collection,
+            type: 'build-time' as const,
+            loader: { name: 'glob-loader' },
+            descriptors: {},
+          }
         : undefined,
       headings: [],
       localImagePaths: new Set<string>(),
