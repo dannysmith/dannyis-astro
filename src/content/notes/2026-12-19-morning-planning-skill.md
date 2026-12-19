@@ -1,7 +1,7 @@
 ---
 title: My daily brief has grown into a morning planning skill
 slug: morning-planning-skill
-draft: true
+draft: false
 pubDate: 2026-12-19
 ---
 
