@@ -1,0 +1,54 @@
+---
+title: Notebook Navigator for Obsidian
+slug: notebook-navigator-obsidian
+draft: false
+pubDate: 2026-12-19
+---
+
+About a year ago I switched from Notion to Obsidian as my primary note-taking app.
+
+Since then I've built [Taskdn](https://tdn.danny.is) to manage my areas, projects and tasks while keeping them in my vault, [Voicepad](/writing/how-voicepad-works/) to add sane voice notes to my inbox folder, and [this little tool](/notes/claude-daily-log/) to help Claude sessions work with my daily notes. My vault is designed around these top-level folders:
+
+![The folders in my vault, each with an arrow to a short description. 0-DASHBOARD: my home page. 1-inbox: new notes land here. 2-day-notes: one note per day. 3-areas: one note per area of my life. 4-projects: one note per project. 5-documents: everything else. 6-annals: the deep archive. 7-tasks: one note per task. Categories: one note per type of thing. Templates: starting points for new notes, with Bases and Templater folders inside it|framed|500](../../assets/notes/2026-12-19-obsidian-vault-folders-1.png 'My top-level folders and what goes in them')
+
+I use templates and categories in a similar way to [Steph Ango](https://stephango.com/vault) and I try to keep my **actual Obsidian setup** as uncomplicated as I can. I use [Obsidian's Bases](https://obsidian.md/help/bases) and a smattering of other plugins.
+
+| Plugin | What it does |
+| --- | --- |
+| [Code Styler](https://community.obsidian.md/plugins/code-styler) | Styles code blocks and inline code. |
+| Day Log | Personal plugin to [help Claude Code append to my daily note](/notes/claude-daily-log/). |
+| [GitHub Link](https://community.obsidian.md/plugins/github-link) | Enriches notes with issue and pull request content from GitHub. |
+| [Hider](https://community.obsidian.md/plugins/obsidian-hider) | Hides interface elements I don't need. |
+| [Linter](https://community.obsidian.md/plugins/obsidian-linter) | A linter for Obsidian notes and frontmatter which I sometimes run manually on files. |
+| [Mononote](https://community.obsidian.md/plugins/mononote) | Focuses the existing tab if a note is already open. |
+| [Natural Language Dates](https://community.obsidian.md/plugins/nldates-obsidian) | Creates date links based on natural language. |
+| [Omnisearch](https://community.obsidian.md/plugins/omnisearch) | Search that actually works well. |
+| [Readwise Official](https://community.obsidian.md/plugins/readwise-official) | Syncs highlights from Readwise to the vault. |
+| [Remember cursor position](https://community.obsidian.md/plugins/remember-cursor-position) | Remembers the cursor and scroll position for each note. |
+| [Style Settings](https://community.obsidian.md/plugins/obsidian-style-settings) | Adds controls for adjusting theme, plugin and snippet CSS variables. |
+| [Taskdn](https://community.obsidian.md/plugins/taskdn) | Renders wikilinks to task files as interactive checklist widgets and converts checklists to tasks. |
+| [Templater](https://community.obsidian.md/plugins/templater-obsidian) | Advanced templating which I use in a couple of places. |
+
+## Working in Folders
+
+Obsidian shows a fairly standard file explorer in the left sidebar, like this:
+
+![Obsidian's default layout: a sidebar with folders and files in a single tree, the tasks folder expanded to show its files, and a note called backup-laptop open beside it](../../assets/notes/2026-12-19-obsidian-default.png "Obsidian's default file explorer")
+
+This isn't great for me, especially when:
+
+- I'm processing my inbox folder
+- I'm looking for a project doc or area doc
+
+What I actually want here is something a bit more like Apple Mail or Outlook, where the left column shows the folders, a middle column shows the items in the selected folder, and the right column shows the contents of the selected file. Something like this:
+
+![Obsidian in three columns: my folders with a note count beside each and a calendar below them, the notes in my inbox with previews and dates, and the selected note about emptying a dash cam SD card](../../assets/notes/2026-12-19-screenshot-2026-12-19-at-02-23-42.png 'Folders, then everything in my inbox, then the selected note')
+
+I've managed to get this with the [Notebook Navigator](https://community.obsidian.md/plugins/notebook-navigator) plugin, which replaces the default file explorer with a two-pane interface and lets each folder have its own configuration for how to group, sort and display items.
+
+<Grid>
+![My tasks folder in Notebook Navigator: a list of tasks under a ready heading, each with its status and some with a project, area or date](../../assets/notes/2026-12-19-tasks.png 'My tasks folder, grouped by status')
+![My projects folder in Notebook Navigator: projects listed under area headings, each with a one-line preview and a coloured status label like paused, in-progress or planning](../../assets/notes/2026-12-19-projects.png 'My projects folder, grouped by area')
+</Grid>
+
+This has also allowed me to get rid of a few plugins which I previously needed for things like folder notes and icons.
