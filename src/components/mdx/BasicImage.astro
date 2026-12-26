@@ -91,7 +91,6 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
 <figure class:list={['figure', bleed && `bleed-${bleed}`, { framed }]}>
   <div class="image-wrapper">
     <button
-      type="button"
       class="lightbox-trigger"
       commandfor={lightboxId}
       command="show-modal"
@@ -107,12 +106,7 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
     aria-label="Enlarged image"
     data-pagefind-ignore
   >
-    <button
-      type="button"
-      class="lightbox-close"
-      commandfor={lightboxId}
-      command="close"
-      aria-label="Close"></button>
+    <button commandfor={lightboxId} command="close" aria-label="Close"></button>
     <ImageVariants variants={variants} alt={alt} />
   </dialog>
   {hasCaption && <figcaption>{caption ?? <slot />}</figcaption>}

@@ -61,8 +61,6 @@ export function satteriLightbox() {
               },
               [
                 element('button', {
-                  type: 'button',
-                  className: ['lightbox-close'],
                   commandfor: id,
                   command: 'close',
                   'aria-label': 'Close',
@@ -74,7 +72,6 @@ export function satteriLightbox() {
           ctx.wrapNode(
             node,
             element('button', {
-              type: 'button',
               className: ['lightbox-trigger'],
               commandfor: id,
               command: 'show-modal',

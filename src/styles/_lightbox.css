@@ -28,13 +28,22 @@
   }
 
   .lightbox {
+    --_close-size: 2.75rem;
+
     max-inline-size: none;
     max-block-size: none;
     margin: auto;
     padding: 0;
     border: 0;
     background: none;
-    overflow: visible;
+
+    /* Stops the page behind from scrolling, with the rule on <html> below.
+       `contain` only works on a scroll container, hence `overflow`. Safari
+       ignores it when there's nothing to scroll, so `touch-action` stops
+       one-finger drags there, while still allowing a pinch to zoom. */
+    overflow: hidden;
+    overscroll-behavior: contain;
+    touch-action: pinch-zoom;
 
     opacity: 0;
     transition:
@@ -52,6 +61,9 @@
 
     &::backdrop {
       background: oklch(0% 0 0 / 0.9);
+      overflow: hidden;
+      overscroll-behavior: contain;
+      touch-action: pinch-zoom;
       opacity: 0;
       transition:
         opacity var(--duration-normal) var(--ease-in-out),
@@ -71,24 +83,24 @@
       inline-size: auto;
       block-size: auto;
       max-inline-size: 94vw;
-      max-block-size: 90dvh;
+      /* Leaves room for the close button, so it's never on top of the image */
+      max-block-size: calc(100dvh - 2 * var(--_close-size));
       object-fit: contain;
     }
   }
 
-  /* Fixed, so it's in the corner of the screen rather than of the image. The
-     cross is generated content, which keeps it out of the post's text. */
-  .lightbox-close {
+  /* The close button. Fixed, so it's in the corner of the screen rather than of
+     the image. The cross is generated content, which keeps it out of the post's
+     text. */
+  .lightbox > button {
     position: fixed;
-    inset-block-start: var(--space-s);
-    inset-inline-end: var(--space-s);
-    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-end: 0;
     display: grid;
     place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
+    inline-size: var(--_close-size);
+    block-size: var(--_close-size);
     padding: 0;
-    border-radius: 50%;
     font-size: var(--font-size-xl);
     text-box-trim: none;
     color: var(--color-white);
@@ -96,11 +108,12 @@
     &,
     &:hover:not(:disabled),
     &:active:not(:disabled) {
-      background: oklch(0% 0 0 / 0.6);
+      background: none;
     }
 
     &:focus-visible {
       outline-color: var(--color-white);
+      outline-offset: -0.25rem;
     }
 
     &::before {
