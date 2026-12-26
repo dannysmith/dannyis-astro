@@ -10,6 +10,7 @@ import { satteriFootnoteDetector } from './src/lib/satteri-footnote-detector.mjs
 import { satteriMarkdownPreview } from './src/lib/satteri-markdown-preview.mjs'
 import { satteriTreeBlock } from './src/lib/satteri-tree-block.mjs'
 import { satteriMarkdownImages } from './src/lib/satteri-markdown-images.mjs'
+import { satteriLightbox } from './src/lib/satteri-lightbox.mjs'
 import { satteriAutolinkHeadings } from './src/lib/satteri-autolink-headings.mjs'
 import { satteriExternalLinks } from './src/lib/satteri-external-links.mjs'
 import { satteriListDensity } from './src/lib/satteri-list-density.mjs'
@@ -151,6 +152,7 @@ export default defineConfig({
         () => satteriHeadingIdsPlugin(),
         satteriAutolinkHeadings(),
         satteriExternalLinks(),
+        satteriLightbox(),
         satteriListDensity(),
         satteriMermaid({
           mermaidConfig,

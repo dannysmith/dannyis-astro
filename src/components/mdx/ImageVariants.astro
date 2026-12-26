@@ -1,0 +1,52 @@
+---
+/**
+ * The image(s) inside a BasicImage: one, or one per theme. Internal to
+ * BasicImage, which renders it twice (on the page and in the lightbox), so it
+ * isn't in the barrel. Any other prop goes to each image.
+ */
+import { Picture } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+
+interface Props {
+  variants: {
+    theme?: 'light' | 'dark'
+    source: ImageMetadata | string
+    /** The copy print and feeds drop. */
+    alternate: boolean
+  }[]
+  alt: string
+  /** Only for optimised images; a hotlinked one has a single file. */
+  sizes?: string | null
+  [prop: string]: unknown
+}
+
+const { variants, alt, sizes, ...imageProps } = Astro.props
+---
+
+{
+  variants.map(({ theme, alternate, source }) => {
+    const attributes = {
+      alt,
+      loading: 'lazy',
+      decoding: 'async',
+      'data-theme-only': theme,
+      'data-theme-alternate': alternate || undefined,
+      'data-pagefind-ignore': alternate || undefined,
+    } as const
+    if (typeof source === 'string') {
+      // One spread: Astro adds its scoping class once per spread
+      return <img src={source} {...{ ...attributes, ...imageProps }} />
+    }
+    const isGif = source.format === 'gif'
+    return (
+      <Picture
+        src={source}
+        formats={isGif ? ['webp'] : ['avif', 'webp']}
+        fallbackFormat={isGif ? 'gif' : 'jpg'}
+        sizes={sizes}
+        {...attributes}
+        {...imageProps}
+      />
+    )
+  })
+}

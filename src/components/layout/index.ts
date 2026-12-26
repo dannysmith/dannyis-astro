@@ -8,7 +8,6 @@ export { default as HomepageLatestArticles } from './HomepageLatestArticles.astr
 export { default as InlineFootnotes } from './InlineFootnotes.astro'
 export { default as LLMDiscoveryNote } from './LLMDiscoveryNote.astro'
 export { default as MainNavigation } from './MainNavigation.astro'
-export { default as Lightbox } from './Lightbox.astro'
 export { default as SeriesCallout } from './SeriesCallout.astro'
 export { default as SkipLink } from './SkipLink.astro'
 export { default as TableOfContents } from './TableOfContents.astro'

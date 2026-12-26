@@ -199,14 +199,16 @@ Cross-card abstractions: the `.card-shell` utility (the bordered tile with a gro
 
 `BookmarkCard` (in `mdx/`) is the odd one out: its content is fetched at build time from a page we don't control, and it skips `.card-shell` because the accent bar reads as a collection tile and this sits in prose. `fetchLinkPreview(url)` never throws and never returns null, so there's no try/catch or fallback object at the call site. See [link-metadata.md](./link-metadata.md).
 
-### Opting out of the lightbox
+### The image lightbox
 
-`Lightbox.astro` binds a delegated click handler to every `img[alt]` on the page and zooms it into a full-screen canvas. It shows the largest file in the image's `srcset`, in the format the browser chose, rather than the column-sized `currentSrc`. Two rules keep that from firing where it shouldn't:
+Content images open full screen with no JavaScript. Each is wrapped in a `<button class="lightbox-trigger" commandfor="…" command="show-modal">` that opens its own `<dialog class="lightbox" closedby="any">` holding a second, lazy-loaded copy, so the large file is only fetched when it's opened. The browser handles Escape, clicks outside, focus and which file to load. Two places write that markup, and `src/styles/_lightbox.css` styles both:
 
-1. **Interactive ancestors win automatically.** An image inside an `a[href]`, `button`, `summary`, `label` or `[role="button"]` is never lightboxed — its click already navigates or triggers a control. This covers all card covers and icons (they sit inside `card-link`) with no per-component work, and covers future cards for free.
-2. **`data-no-lightbox` is the explicit opt-out.** Honoured on the `<img>` **or any ancestor**, so you never prop-drill it. Put it on the image for `<Image>`/`<Picture>` (extra attributes spread onto the `<img>`: `<Image src={…} alt="" data-no-lightbox />`), or on a wrapper (`<figure>`, a `<Grid>`, a section) for anything that hides its `<img>` behind markup — e.g. `BasicImage`. `ProjectIcon` sets it directly, since its icon renders outside a link on `/making`.
+- **`BasicImage`**: markdown images on their own line in `.mdx`, and anywhere the component is used directly.
+- **`satteriLightbox`** (`src/lib/satteri-lightbox.mjs`): every markdown image in `.md`, and images in a line of text in `.mdx`. Its dialogs go at the end of the post, because a `<dialog>` can't sit inside a `<p>`.
 
-Gotcha: `data-no-lightbox={false}` still renders the attribute (as `"false"`), so it still opts out. Use `data-no-lightbox={cond ? '' : undefined}` for conditional application. Markdown image syntax is out of scope — there's no way to attach it there, and prose images are meant to zoom.
+Nothing else opens in a lightbox: not `<Image>`, `<Picture>` or a hand-written `<img>`, nor covers, icons and tweet photos. Use `BasicImage` if one should. A markdown image inside a link follows its link, and `BasicImage` shouldn't be put inside a link or a button.
+
+The feed pass (`src/utils/feed-html.ts`) drops the dialogs and unwraps the buttons. Browser support is Safari 26.2+, Chrome 135+ and Firefox 144+; in anything older the image shows as normal and the button does nothing.
 
 ### Barrel Export Pattern
 
