@@ -124,7 +124,7 @@ Icons: Use `emoji` for text emoji or `icon` for heroicons (e.g., `icon="heroicon
 - Remote URLs and files in `public/` (`/uploads/…`) are hotlinked as they are.
 - An image inside a line of text or inside a link stays a plain optimised `<img>`, with no figure or caption. A linked image follows its link rather than opening the lightbox.
 
-In `.md` files none of this applies: the title stays an HTML `title` attribute.
+In `.md` files none of this applies: the title stays an HTML `title` attribute. Images there do still open in the lightbox.
 
 **BasicImage** - The component behind markdown images, for things markdown doesn't cover (`height`, imported images, Astro props like `priority`) and for `.astro` files:
 

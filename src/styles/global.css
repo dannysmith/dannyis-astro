@@ -8,6 +8,7 @@
 @import './_layout.css';
 @import './_utilities.css';
 @import './_mermaid.css';
+@import './_lightbox.css';
 @import './_embed-overrides.css';
 @import './_view-transitions.css';
 /* Last, and deliberately unlayered — see the note at the top of the file. */

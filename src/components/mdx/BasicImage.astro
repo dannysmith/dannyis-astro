@@ -14,14 +14,19 @@
  *   images are in the page and CSS hides the inactive one; it's lazy-loaded, so
  *   it isn't downloaded until it's shown. Print and feeds get the image `src`
  *   (or `lightSrc` when both variants are given, since `src` is then unused).
+ * - The image is a button that opens it full screen in a <dialog>, with no
+ *   JavaScript (see src/styles/_lightbox.css). The dialog's copy is lazy-loaded,
+ *   so it isn't downloaded until it's opened. So don't put one inside a link.
  * - The caption is the `caption` prop or the children, which may hold markup.
  *
  * Any other prop (width, height, class, loading…) goes to the image(s) and
- * overrides the defaults set here.
+ * overrides the defaults set here. The full-screen copy doesn't get them.
  */
-import { Picture } from 'astro:assets'
+import type { Picture } from 'astro:assets'
 import type { ImageMetadata } from 'astro'
 import type { ComponentProps } from 'astro/types'
+import { nextLightboxId } from '@utils/lightboxId'
+import ImageVariants from '@components/mdx/ImageVariants.astro'
 
 // Picture's props are a union (local/remote, widths/densities), and a plain
 // Omit would merge its members, so omit from each member separately.
@@ -62,8 +67,8 @@ if (darkSrc && lightSrc) {
 const variants =
   darkSrc || lightSrc
     ? [
-        { theme: 'light', source: lightSrc ?? src, alternate: !darkSrc },
-        { theme: 'dark', source: darkSrc ?? src, alternate: Boolean(darkSrc) },
+        { theme: 'light' as const, source: lightSrc ?? src, alternate: !darkSrc },
+        { theme: 'dark' as const, source: darkSrc ?? src, alternate: Boolean(darkSrc) },
       ]
     : [{ theme: undefined, source: src, alternate: false }]
 
@@ -78,39 +83,32 @@ const sizes = imageProps.width
       ? '(min-width: 1024px) 1000px, 100vw'
       : '(min-width: 768px) 700px, 100vw'
 
+const lightboxId = nextLightboxId(Astro.request)
+
 const hasCaption = Boolean(caption) || Astro.slots.has('default')
 ---
 
 <figure class:list={['figure', bleed && `bleed-${bleed}`, { framed }]}>
   <div class="image-wrapper">
-    {
-      variants.map(({ theme, alternate, source }) => {
-        const attributes = {
-          alt,
-          loading: 'lazy',
-          decoding: 'async',
-          'data-theme-only': theme,
-          'data-theme-alternate': alternate || undefined,
-          'data-pagefind-ignore': alternate || undefined,
-        } as const
-        if (typeof source === 'string') {
-          // One spread: Astro adds its scoping class once per spread
-          return <img src={source} {...{ ...attributes, ...imageProps }} />
-        }
-        const isGif = source.format === 'gif'
-        return (
-          <Picture
-            src={source}
-            formats={isGif ? ['webp'] : ['avif', 'webp']}
-            fallbackFormat={isGif ? 'gif' : 'jpg'}
-            sizes={sizes}
-            {...attributes}
-            {...imageProps}
-          />
-        )
-      })
-    }
+    <button
+      class="lightbox-trigger"
+      commandfor={lightboxId}
+      command="show-modal"
+      aria-label={alt ? `Enlarge image: ${alt}` : 'Enlarge image'}
+    >
+      <ImageVariants variants={variants} alt={alt} sizes={sizes} {...imageProps} />
+    </button>
   </div>
+  <dialog
+    id={lightboxId}
+    class="lightbox no-print"
+    closedby="any"
+    aria-label="Enlarged image"
+    data-pagefind-ignore
+  >
+    <button commandfor={lightboxId} command="close" aria-label="Close"></button>
+    <ImageVariants variants={variants} alt={alt} />
+  </dialog>
   {hasCaption && <figcaption>{caption ?? <slot />}</figcaption>}
 </figure>
 
@@ -192,19 +190,19 @@ const hasCaption = Boolean(caption) || Astro.slots.has('default')
 
   /* Theme variants: hide the image for the theme that isn't active. The theme
      script sets data-theme; without JavaScript there's none, so follow the OS. */
-  :global(:root[data-theme='dark']) .image-wrapper :global([data-theme-only='light']),
-  :global(:root[data-theme='light']) .image-wrapper :global([data-theme-only='dark']) {
+  :global(:root[data-theme='dark']) .figure :global([data-theme-only='light']),
+  :global(:root[data-theme='light']) .figure :global([data-theme-only='dark']) {
     display: none;
   }
 
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme])) .image-wrapper :global([data-theme-only='light']) {
+    :global(:root:not([data-theme])) .figure :global([data-theme-only='light']) {
       display: none;
     }
   }
 
   @media (prefers-color-scheme: light) {
-    :global(:root:not([data-theme])) .image-wrapper :global([data-theme-only='dark']) {
+    :global(:root:not([data-theme])) .figure :global([data-theme-only='dark']) {
       display: none;
     }
   }

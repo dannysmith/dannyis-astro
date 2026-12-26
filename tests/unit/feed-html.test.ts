@@ -42,6 +42,13 @@ describe('cleanFeedHtml', () => {
     })
   })
 
+  it('keeps an image that opens in a lightbox, without its button or dialog', () => {
+    const html =
+      '<p><button class="lightbox-trigger" commandfor="l"><img src="/a.jpg" alt="A"></button></p>' +
+      '<dialog id="l"><button>Close</button><img src="/a.jpg" alt="A"></dialog>'
+    expect(clean(html)).toBe('<p><img src="https://danny.is/a.jpg" alt="A"></p>')
+  })
+
   describe('code', () => {
     it('turns Expressive Code into a plain code block with its title', () => {
       const html =

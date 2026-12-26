@@ -125,28 +125,40 @@ test.describe('Generated Files', () => {
   })
 })
 
+// The lightbox is a native <dialog> opened by a button, so it needs no script.
 test.describe('Lightbox', () => {
-  test('prose images still open the lightbox', async ({ page }) => {
-    await page.goto('/writing/article-styleguide/')
-    const figureImg = page.locator('.figure img').first()
-    await expect(figureImg).toBeVisible()
-    await figureImg.click()
-    await expect(page.locator('.lightbox.is-open')).toBeVisible()
-  })
+  test.use({ javaScriptEnabled: false })
 
-  test('card cover images do not trigger the lightbox', async ({ page }) => {
-    await page.goto('/styleguide/components/')
-    // Stop the card link from navigating so we can observe the click in place —
-    // otherwise the click would just land us on a fresh page with a closed lightbox.
-    await page.evaluate(() =>
-      document
-        .querySelectorAll('a.card-link')
-        .forEach(a => a.addEventListener('click', e => e.preventDefault())),
-    )
-    const cover = page.locator('.article-card .card-cover img').first()
-    await expect(cover).toBeVisible()
-    await cover.click()
-    await expect(page.locator('.lightbox.is-open')).toHaveCount(0)
+  for (const [kind, path] of [
+    ['BasicImage', '/writing/article-styleguide/'],
+    ['plain markdown', '/writing/website-redesign-vi/'],
+  ]) {
+    test(`${kind} images open and close from the keyboard and by clicking`, async ({ page }) => {
+      await page.goto(path)
+      const trigger = page.locator('.lightbox-trigger').first()
+      const lightbox = page.locator('.lightbox[open]')
+
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      await expect(lightbox.locator('img').filter({ visible: true })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(lightbox).toHaveCount(0)
+      await expect(trigger).toBeFocused()
+
+      await trigger.click()
+      await lightbox.getByRole('button', { name: 'Close' }).click()
+      await expect(lightbox).toHaveCount(0)
+
+      await trigger.click()
+      await expect(lightbox).toBeVisible()
+      await page.mouse.click(5, 5)
+      await expect(lightbox).toHaveCount(0)
+    })
+  }
+
+  test('linked images have no lightbox', async ({ page }) => {
+    await page.goto('/writing/article-styleguide/')
+    await expect(page.locator('a .lightbox-trigger')).toHaveCount(0)
   })
 })
 

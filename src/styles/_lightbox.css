@@ -1,0 +1,122 @@
+/* ============================================
+   LIGHTBOX - images that open full screen
+   ============================================
+
+   No JavaScript: a `.lightbox-trigger` button around the image opens a
+   `<dialog class="lightbox">` with invoker commands, and the browser handles
+   Escape, clicks outside (`closedby="any"`), focus and which file to load.
+
+   The markup comes from BasicImage and, for plain markdown images, from
+   src/lib/satteri-lightbox.mjs. */
+
+@layer utilities {
+  .lightbox-trigger {
+    display: block;
+    max-inline-size: 100%;
+    padding: 0;
+    border-radius: 0;
+    font: inherit;
+    text-box-trim: none;
+    cursor: zoom-in;
+    outline-offset: -2px; /* Inside the edge: BasicImage clips what's outside it */
+
+    /* Matches the states in the base button styles, which tint the background */
+    &,
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background: none;
+    }
+  }
+
+  .lightbox {
+    --_close-size: 2.75rem;
+
+    max-inline-size: none;
+    max-block-size: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+
+    &::backdrop {
+      background: oklch(0% 0 0 / 0.9);
+    }
+
+    &,
+    &::backdrop {
+      /* Stops the page behind from scrolling, with the rule on <html> below.
+         `contain` only works on a scroll container, hence `overflow`. Safari
+         ignores it when there's nothing to scroll, so `touch-action` stops
+         one-finger drags there, while still allowing a pinch to zoom. */
+      overflow: hidden;
+      overscroll-behavior: contain;
+      touch-action: pinch-zoom;
+
+      opacity: 0;
+      transition:
+        opacity var(--duration-normal) var(--ease-in-out),
+        display var(--duration-normal) allow-discrete,
+        overlay var(--duration-normal) allow-discrete;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &[open],
+    &[open]::backdrop {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    img {
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: 94vw;
+      /* Leaves room for the close button, so it's never on top of the image */
+      max-block-size: calc(100dvh - 2 * (var(--_close-size) + var(--space-2xs)));
+      object-fit: contain;
+    }
+  }
+
+  /* The close button. Fixed, so it's in the corner of the screen rather than of
+     the image. The cross is generated content, which keeps it out of the post's
+     text. */
+  .lightbox > button {
+    position: fixed;
+    inset-block-start: var(--space-2xs);
+    inset-inline-end: var(--space-2xs);
+    display: grid;
+    place-items: center;
+    inline-size: var(--_close-size);
+    block-size: var(--_close-size);
+    padding: 0;
+    font-size: var(--font-size-xl);
+    text-box-trim: none;
+    color: var(--color-white);
+
+    &,
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background: none;
+    }
+
+    &:focus-visible {
+      outline-color: oklch(from var(--color-white) l c h / 0.4);
+    }
+
+    &::before {
+      content: '×';
+      text-box: trim-both ex alphabetic; /* Centres the glyph, not its line… */
+      translate: 0 0.06em; /* …and it sits slightly high in the font */
+    }
+  }
+
+  /* Prevent background scroll when a lightbox is open */
+  html:has(.lightbox[open]) {
+    overflow: hidden;
+  }
+}

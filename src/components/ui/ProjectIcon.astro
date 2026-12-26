@@ -12,14 +12,7 @@ const { icon, title } = Astro.props
 
 {
   icon ? (
-    <Image
-      class="project-icon"
-      src={icon}
-      alt={`${title} icon`}
-      width={128}
-      height={128}
-      data-no-lightbox
-    />
+    <Image class="project-icon" src={icon} alt={`${title} icon`} width={128} height={128} />
   ) : (
     <span class="project-icon is-fallback" aria-hidden="true">
       {title.charAt(0)}

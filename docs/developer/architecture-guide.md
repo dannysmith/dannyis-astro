@@ -15,7 +15,7 @@ This document covers the core architectural patterns and principles for Danny's 
 - Prefer modern CSS features over JS (container queries, `:has()`, layers, etc.)
 - Progressive enhancement of browser-native features preferred
 - NO `client:*` directives used anywhere in this codebase, **except** for one-off demo components in `demos/` (see [component-patterns.md § Demo Components](./component-patterns.md#demo-components))
-- Interactive components use inline `<script>` tags (ThemeToggle, Accordion, Lightbox, MarkdownContentActions, CommandPalette)
+- Interactive components use inline `<script>` tags (ThemeToggle, Accordion, MarkdownContentActions, CommandPalette)
 - Navigation is always a full page load (see [View Transitions](#view-transitions)), so scripts run once per page and need no re-init lifecycle
 
 **Build-Time Generation Examples:**

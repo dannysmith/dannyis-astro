@@ -28,12 +28,19 @@ const typographySystems: TypographySystem[] = [
   { name: 'UI Style', type: 'class', className: 'ui-style' },
 ]
 
-const content = await Astro.slots.render('default')
+// Rendered once per tab rather than reused, so ids in it (such as BasicImage's
+// lightboxes) are unique on the page.
+const tabs = await Promise.all(
+  typographySystems.map(async system => ({
+    system,
+    content: await Astro.slots.render('default'),
+  })),
+)
 ---
 
 <Tabs>
   {
-    typographySystems.map(system => (
+    tabs.map(({ system, content }) => (
       <TabItem label={system.name}>
         {system.type === 'none' && <Fragment set:html={content} />}
         {system.type === 'component' && system.component === 'LongFormProseTypography' && (

@@ -19,7 +19,8 @@
  *   they have none), and interactive islands become a link to the post.
  * - Every iframe is followed by a link: its fallback content, or its source.
  * - Interactive and visually-hidden markup is removed: scripts, styles,
- *   templates, buttons, decorative SVG icons and screen-reader-only text.
+ *   templates, buttons, dialogs, decorative SVG icons and screen-reader-only
+ *   text. An image inside a lightbox button is kept.
  * - Task-list checkboxes become ☐ / ☑, and footnotes use the `fn:N` /
  *   `fnref:N` ids that readers with footnote popovers look for.
  * - Leftover custom elements are unwrapped, and presentational attributes
@@ -32,7 +33,7 @@ import { rehype } from 'rehype'
 import { SKIP, visit } from 'unist-util-visit'
 
 /** Elements dropped along with their content. */
-const DROP_TAGS = new Set(['script', 'style', 'link', 'template', 'button', 'noscript'])
+const DROP_TAGS = new Set(['script', 'style', 'link', 'template', 'button', 'dialog', 'noscript'])
 
 /** Classes for text that is only meant for screen readers. */
 const VISUALLY_HIDDEN_CLASSES = ['sr-only', 'visually-hidden', 'lyt-visually-hidden']
@@ -174,6 +175,9 @@ function plainExpressiveCode(node: Element) {
 function replacement(node: Element, link: string): ElementContent[] | undefined {
   const { tagName, properties } = node
   const nodeClasses = classes(node)
+
+  // An image that opens in a lightbox: keep the image, without its button.
+  if (nodeClasses.includes('lightbox-trigger')) return node.children
 
   if (DROP_TAGS.has(tagName)) return []
 
