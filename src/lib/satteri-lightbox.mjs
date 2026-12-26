@@ -12,7 +12,6 @@
  * Images inside a link or another control are left alone, as are images
  * written as HTML or JSX tags.
  */
-import { posix } from 'node:path'
 import { defineHastPlugin } from 'satteri'
 
 /** Elements whose click already means something, as HTML or as MDX components. */
@@ -44,8 +43,8 @@ export function satteriLightbox() {
           if (isInteractive(node, ctx)) return
 
           // Several posts can render on one page (e.g. /notes), so ids carry
-          // the file's name.
-          const file = ctx.fileURL ? posix.parse(ctx.fileURL.pathname).name : 'document'
+          // the file's path: `lightbox-notes/2026-01-01-a-post.md-1`.
+          const file = ctx.fileURL?.pathname.split('/content/').at(-1) ?? 'document'
           const id = `lightbox-${file}-${dialogs.length + 1}`
           const { alt } = node.properties
 

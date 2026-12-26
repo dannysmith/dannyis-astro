@@ -18,6 +18,7 @@
     font: inherit;
     text-box-trim: none;
     cursor: zoom-in;
+    outline-offset: -2px; /* Inside the edge: BasicImage clips what's outside it */
 
     /* Matches the states in the base button styles, which tint the background */
     &,
@@ -37,40 +38,32 @@
     border: 0;
     background: none;
 
-    /* Stops the page behind from scrolling, with the rule on <html> below.
-       `contain` only works on a scroll container, hence `overflow`. Safari
-       ignores it when there's nothing to scroll, so `touch-action` stops
-       one-finger drags there, while still allowing a pinch to zoom. */
-    overflow: hidden;
-    overscroll-behavior: contain;
-    touch-action: pinch-zoom;
-
-    opacity: 0;
-    transition:
-      opacity var(--duration-normal) var(--ease-in-out),
-      display var(--duration-normal) allow-discrete,
-      overlay var(--duration-normal) allow-discrete;
-
-    &[open] {
-      opacity: 1;
-
-      @starting-style {
-        opacity: 0;
-      }
-    }
-
     &::backdrop {
       background: oklch(0% 0 0 / 0.9);
+    }
+
+    &,
+    &::backdrop {
+      /* Stops the page behind from scrolling, with the rule on <html> below.
+         `contain` only works on a scroll container, hence `overflow`. Safari
+         ignores it when there's nothing to scroll, so `touch-action` stops
+         one-finger drags there, while still allowing a pinch to zoom. */
       overflow: hidden;
       overscroll-behavior: contain;
       touch-action: pinch-zoom;
+
       opacity: 0;
       transition:
         opacity var(--duration-normal) var(--ease-in-out),
         display var(--duration-normal) allow-discrete,
         overlay var(--duration-normal) allow-discrete;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
     }
 
+    &[open],
     &[open]::backdrop {
       opacity: 1;
 
@@ -125,12 +118,5 @@
   /* Prevent background scroll when a lightbox is open */
   html:has(.lightbox[open]) {
     overflow: hidden;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lightbox,
-    .lightbox::backdrop {
-      transition: none;
-    }
   }
 }
